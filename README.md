@@ -315,14 +315,15 @@ to `makeNixvimWithModule` in [`default.nix`](./modules/packages/nixvim/default.n
 Add a plugin by dropping a file in `modules/packages/nixvim/plugins/` that writes
 `perSystem.nixvim.module.<...>` (e.g. `plugins.<name>`, `keymaps`).
 
-The `nixvim` feature installs that package and exposes a `nixvim.package` Home
-Manager option, so a host can install a variant built with `.extend`. The
-blink-edit plugin (next-edit predictions) talks to the local llama.cpp server
-from the [`llama-cpp`](./modules/features/llama-cpp.nix) aspect, so hosts
-without that server turn it off:
+The `nixvim` feature installs that package and exposes a `nixvim.package` option
+on both the NixOS and Home Manager sides, so a host can install a variant built
+with `.extend`. Under NixOS, Home Manager follows the host's choice. The
+blink-edit plugin (next-edit predictions) is off by default because it needs the
+local llama.cpp server. The [`llama-cpp`](./modules/features/llama-cpp.nix)
+aspect runs that server and turns the plugin on:
 
 ```nix
-nixvim.package = self'.packages.nixvim.extend { blink-edit.enable = false; };
+nixvim.package = self'.packages.nixvim.extend { blink-edit.enable = true; };
 ```
 
 Current flake packages: `nixvim`, `vm`, `zephyrus` / `zephyrus-wsl` /
