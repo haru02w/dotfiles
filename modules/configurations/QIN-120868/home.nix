@@ -14,6 +14,8 @@
       nix.package = pkgs.nix;
       nix.settings.trusted-users = [ config.home.username ];
 
+      home.packages = [ pkgs.glab ];
+
       # Ubuntu GNOME desktop: keep stylix out of it. The kde target overrides
       # XDG_CONFIG_DIRS (drops /etc/xdg) and breaks the GNOME session.
       stylix.targets = {
