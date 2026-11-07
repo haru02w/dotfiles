@@ -26,8 +26,20 @@
           taplo.enable = true; # toml
           sqls.enable = true; # sql
           dockerls.enable = true; # docker
-          terraformls.enable = true; # terraform
+          # opentofu
+          tofu_ls = {
+            enable = true;
+            config.filetypes = [
+              "opentofu"
+              "opentofu-vars"
+              "terraform"
+              "terraform-vars"
+            ];
+          };
         };
+
+        # empty .tf files default to "tf"
+        filetype.extension.tf = "terraform";
 
         plugins = {
           # rust (rust-analyzer + codelldb dap)
@@ -54,7 +66,10 @@
               json = [ "jsonfmt" ];
               toml = [ "taplo" ];
               sql = [ "sqlfluff" ];
-              terraform = [ "terraform_fmt" ];
+              terraform = [ "tofu_fmt" ];
+              terraform-vars = [ "tofu_fmt" ];
+              opentofu = [ "tofu_fmt" ];
+              opentofu-vars = [ "tofu_fmt" ];
             };
           };
 
