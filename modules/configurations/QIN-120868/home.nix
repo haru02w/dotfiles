@@ -16,6 +16,8 @@
 
       home.packages = [ pkgs.glab ];
 
+      programs.rbw.settings.pinentry = pkgs.pinentry-gnome3;
+
       # Ubuntu GNOME desktop: keep stylix out of it. The kde target overrides
       # XDG_CONFIG_DIRS (drops /etc/xdg) and breaks the GNOME session.
       stylix.targets = {

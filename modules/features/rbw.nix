@@ -1,13 +1,13 @@
 {
   den.aspects.rbw.homeManager =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
       programs.rbw = {
         enable = true;
         settings = {
           email = "joaovictormillane@gmail.com";
           base_url = "https://bw.haru02w.eu.org";
-          pinentry = pkgs.pinentry-curses;
+          pinentry = lib.mkDefault pkgs.pinentry-curses;
           lock_timeout = 7200; # 2h
         };
       };

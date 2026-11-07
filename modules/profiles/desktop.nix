@@ -48,6 +48,8 @@
           vesktop
           discord
         ];
+
+        programs.rbw.settings.pinentry = pkgs.pinentry-qt;
       };
   };
 }
