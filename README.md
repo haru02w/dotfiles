@@ -317,14 +317,7 @@ Add a plugin by dropping a file in `modules/packages/nixvim/plugins/` that write
 
 The `nixvim` feature installs that package and exposes a `nixvim.package` option
 on both the NixOS and Home Manager sides, so a host can install a variant built
-with `.extend`. Under NixOS, Home Manager follows the host's choice. The
-blink-edit plugin (next-edit predictions) is off by default because it needs the
-local llama.cpp server. The [`llama-cpp`](./modules/features/llama-cpp.nix)
-aspect runs that server and turns the plugin on:
-
-```nix
-nixvim.package = self'.packages.nixvim.extend { blink-edit.enable = true; };
-```
+with `.extend`. Under NixOS, Home Manager follows the host's choice.
 
 Current flake packages: `nixvim`, `vm`, `zephyrus` / `zephyrus-wsl` /
 `joaomillane-QIN-120868` (nh builders, one per host or home),

@@ -10,8 +10,7 @@
               keymap.preset = "enter";
               completion = {
                 list.selection.preselect = false;
-                # Only open once a word is being typed; elsewhere blink-edit's
-                # next-edit predictions take over (see blink-edit.nix).
+                # Only open once a word is being typed
                 trigger.show_on_trigger_character = false;
               };
               sources = {
