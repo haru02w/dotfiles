@@ -70,6 +70,8 @@
         matchtime = 2;
         completeopt = "menuone,noselect,noinsert";
         showmode = false;
+        # hide the cmdline when unused; ui2 shows messages in a floating window
+        cmdheight = 0;
         pumheight = 10;
         pumblend = 10;
         winblend = 0;
@@ -120,7 +122,9 @@
         vim.opt.path:append("**")
 
         -- experimental built-in messages/cmdline UI (no "Press ENTER" prompts)
-        require('vim._core.ui2').enable({})
+        require('vim._core.ui2').enable({
+          msg = { targets = 'msg' },
+        })
 
         -- built-in :Undotree
         vim.cmd.packadd('nvim.undotree')
