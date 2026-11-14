@@ -68,10 +68,10 @@
           friendly-snippets.enable = true;
         };
 
-        extraPackages = with pkgs; [
-          ripgrep
-          wordnet
-        ];
+        dependencies.ripgrep.enable = true;
+
+        # no nixvim dependency option for wordnet
+        extraPackages = with pkgs; [ wordnet ];
       };
     };
 }

@@ -102,9 +102,13 @@
           }
         ];
 
+        dependencies = {
+          ripgrep.enable = true;
+          lazygit.enable = true;
+        };
+
+        # no nixvim dependency option for these
         extraPackages = with pkgs; [
-          ripgrep
-          lazygit
           ffmpeg
           ghostscript
         ];

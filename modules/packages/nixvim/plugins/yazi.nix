@@ -1,6 +1,6 @@
 {
   perSystem =
-    { pkgs, ... }:
+    { ... }:
     {
       nixvim.module = {
         plugins.yazi = {
@@ -29,9 +29,7 @@
           }
         ];
 
-        extraPackages = with pkgs; [
-          yazi
-        ];
+        dependencies.yazi.enable = true;
       };
     };
 }

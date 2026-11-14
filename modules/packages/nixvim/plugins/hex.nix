@@ -1,6 +1,6 @@
 {
   perSystem =
-    { pkgs, ... }:
+    { ... }:
     {
       nixvim.module = {
         plugins.hex = {
@@ -12,7 +12,7 @@
           ];
         };
 
-        extraPackages = with pkgs; [ xxd ];
+        dependencies.xxd.enable = true;
       };
     };
 }
