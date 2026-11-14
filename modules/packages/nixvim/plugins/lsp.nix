@@ -139,9 +139,38 @@
           options.desc = "Go to document symbols";
         }
         {
-          key = "gr";
+          key = "grr";
           lspBufAction = "references";
           options.desc = "List references";
+        }
+        {
+          key = "grn";
+          lspBufAction = "rename";
+          options.desc = "Rename symbol";
+        }
+        {
+          mode = [
+            "n"
+            "x"
+          ];
+          key = "gra";
+          lspBufAction = "code_action";
+          options.desc = "Code action";
+        }
+        {
+          key = "gri";
+          lspBufAction = "implementation";
+          options.desc = "Go to implementation";
+        }
+        {
+          key = "grt";
+          lspBufAction = "type_definition";
+          options.desc = "Go to type definition";
+        }
+        {
+          key = "grx";
+          action.__raw = "vim.lsp.codelens.run";
+          options.desc = "Run codelens";
         }
         {
           key = "gI";
