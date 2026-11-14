@@ -139,7 +139,7 @@
           pattern = [ "*" ];
           desc = "Highlight yank";
           callback.__raw = ''
-            function() vim.highlight.on_yank({timeout=300}) end
+            function() vim.hl.on_yank({timeout=300}) end
           '';
         }
         {

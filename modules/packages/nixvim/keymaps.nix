@@ -33,13 +33,13 @@
         options.desc = "Append next line without moving cursor";
       }
       {
-        mode = "v";
+        mode = "x";
         key = "J";
         action = ":m '>+1<CR>gv=gv";
         options.desc = "Move text down without losing selection";
       }
       {
-        mode = "v";
+        mode = "x";
         key = "K";
         action = ":m '<-2<CR>gv=gv";
         options.desc = "Move text up without losing selection";
@@ -71,13 +71,13 @@
         options.desc = "Previous search term keeping cursor in the middle";
       }
       {
-        mode = "v";
+        mode = "x";
         key = "<";
         action = "<gv";
         options.desc = "Indent left and keep selection";
       }
       {
-        mode = "v";
+        mode = "x";
         key = ">";
         action = ">gv";
         options.desc = "Indent right and keep selection";
@@ -93,15 +93,6 @@
         key = "<leader>tw";
         action = "<cmd>set wrap!<cr>";
         options.desc = "Toggle wrap";
-      }
-      {
-        mode = [
-          "n"
-          "v"
-        ];
-        key = "<leader>d";
-        action = ''"_d'';
-        options.desc = "Delete without yanking";
       }
       {
         mode = "x";

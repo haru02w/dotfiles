@@ -38,8 +38,6 @@
           tofu_ls = {
             enable = true;
             config.filetypes = [
-              "opentofu"
-              "opentofu-vars"
               "terraform"
               "terraform-vars"
             ];
@@ -100,13 +98,11 @@
               sh = [ "shfmt" ];
               bash = [ "shfmt" ];
               lua = [ "stylua" ];
-              json = [ "jsonfmt" ];
+              json = [ "prettier" ];
               toml = [ "taplo" ];
               sql = [ "sqlfluff" ];
               terraform = [ "tofu_fmt" ];
               terraform-vars = [ "tofu_fmt" ];
-              opentofu = [ "tofu_fmt" ];
-              opentofu-vars = [ "tofu_fmt" ];
             };
           };
 
@@ -134,7 +130,8 @@
           dap-lldb.enable = true;
         };
 
-        # toolchains with no nixvim dependency option, also as fallbacks
+        extraPackages = [ pkgs.vscode-extensions.vadimcn.vscode-lldb.adapter ];
+
         extraPackagesAfter = with pkgs; [
           rustc
           cargo

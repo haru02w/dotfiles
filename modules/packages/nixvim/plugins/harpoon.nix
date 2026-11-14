@@ -24,7 +24,7 @@
       keymaps = [
         {
           mode = "n";
-          key = "<leader>a";
+          key = "<leader>,";
           action.__raw = "function() require('harpoon'):list():add() end";
           options.desc = "Add harpoon mark";
         }

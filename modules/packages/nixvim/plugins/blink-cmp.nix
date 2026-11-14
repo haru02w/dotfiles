@@ -44,6 +44,7 @@
                     name = "Dict";
                     async = true;
                     score_offset = 1;
+                    opts.dictionary_files = [ "${pkgs.scowl}/share/dict/wamerican.50" ];
                   };
                   # Rank avante's @mention / /command / #shortcut items high
                   # inside the AvanteInput buffer (source self-guards by filetype).
