@@ -20,7 +20,11 @@
           cssls.enable = true; # css
           ts_ls.enable = true; # typescript
           marksman.enable = true; # markdown
-          dartls.enable = true; # dart (flutter-tools disabled)
+          # dart (flutter-tools disabled); the server package is dart itself, so fall back
+          dartls = {
+            enable = true;
+            packageFallback = true;
+          };
           jdtls.enable = true; # java
           nixd.enable = true; # nix
           bashls.enable = true; # bash
@@ -42,6 +46,31 @@
           };
         };
 
+        # toolchains as fallbacks, so a project devshell's versions win over these
+        dependencies = {
+          go = {
+            # also provides gofmt
+            enable = true;
+            packageFallback = true;
+          };
+          gcc = {
+            enable = true;
+            packageFallback = true;
+          };
+          python3 = {
+            enable = true;
+            packageFallback = true;
+          };
+          nodejs = {
+            enable = true;
+            packageFallback = true;
+          };
+          rust-analyzer = {
+            enable = true;
+            packageFallback = true;
+          };
+        };
+
         # empty .tf files default to "tf"
         filetype.extension.tf = "terraform";
 
@@ -52,7 +81,11 @@
           # enableFormat
           conform-nvim = {
             enable = true;
-            autoInstall.enable = true;
+            autoInstall = {
+              enable = true;
+              # gofmt ships with go, already provided as a fallback by dependencies.go
+              overrides.gofmt = null;
+            };
             settings.formatters_by_ft = {
               python = [ "black" ];
               go = [ "gofmt" ];
@@ -101,17 +134,11 @@
           dap-lldb.enable = true;
         };
 
-        extraPackages = with pkgs; [
-          # toolchains not auto-pulled by the lsp/formatter/linter modules
-          go
-          gcc
-          python3
+        # toolchains with no nixvim dependency option, also as fallbacks
+        extraPackagesAfter = with pkgs; [
           rustc
           cargo
-          rust-analyzer
-          nodejs
           jdk
-          dart
         ];
       };
     };
