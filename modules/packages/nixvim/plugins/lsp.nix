@@ -2,7 +2,6 @@
   perSystem.nixvim.module = {
     plugins.lspconfig.enable = true;
 
-    # Prefer LSP folding over treesitter when the server supports it.
     autoCmd = [
       {
         event = "LspAttach";
@@ -21,7 +20,6 @@
     lsp = {
       inlayHints.enable = true;
 
-      # nvf's default lsp mappings (openDiagnosticFloat moved to <leader>ld)
       keymaps = [
         {
           key = "<leader>lgd";

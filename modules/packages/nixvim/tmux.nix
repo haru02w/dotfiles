@@ -1,7 +1,7 @@
 {
   perSystem = _: {
     nixvim.module = {
-      # Publishes @nvim_file / @nvim_modified pane options for the tmux status bar.
+      # exposes @nvim_file / @nvim_modified to the tmux status bar
       extraConfigLua = ''
         if vim.env.TMUX and vim.env.TMUX_PANE then
           local pane = vim.env.TMUX_PANE

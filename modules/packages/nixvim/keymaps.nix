@@ -44,20 +44,6 @@
         action = ":m '<-2<CR>gv=gv";
         options.desc = "Move text up without losing selection";
       }
-      # <C-d>zz and <C-u>zz are set up in mini.nix (mini.animate scroll +
-      # MiniAnimate.execute_after recenter). Kept here as reference.
-      # {
-      #   mode = "n";
-      #   key = "<C-d>";
-      #   action = "<C-d><Cmd>lua MiniAnimate.execute_after('scroll', 'normal! zz')<CR>";
-      #   desc = "Move cursor half page down while keeping cursor in the middle";
-      # }
-      # {
-      #   mode = "n";
-      #   key = "<C-u>";
-      #   action = "<C-u><Cmd>lua MiniAnimate.execute_after('scroll', 'normal! zz')<CR>";
-      #   desc = "Move cursor half page up keeping cursor in the middle";
-      # }
       {
         mode = "n";
         key = "n";

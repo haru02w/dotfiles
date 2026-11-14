@@ -11,26 +11,16 @@
           };
         in
         {
-          # claude-agent-acp binary for avante's claude-code ACP provider.
           extraPackages = [ pkgs.claude-agent-acp ];
 
           plugins = {
             avante = {
               enable = true;
               settings = {
-                # Drive Claude Code via ACP (claude-agent-acp) instead of the
-                # direct Anthropic API, so auth uses the claude CLI subscription
-                # and no ANTHROPIC_API_KEY is needed. Runs with bypassPermissions.
                 provider = "claude-code";
-                # native input provider calls vim.ui.select (wrong fn/signature),
-                # crashing with snacks' vim.ui.select override. snacks provider
-                # uses Snacks.input correctly.
                 input.provider = "snacks";
               };
             };
-            # codecompanion.enable = true;
-            # neocodeium.enable = true;
-            # supermaven.enable = true;
 
             nvim-autopairs.enable = true;
 
@@ -53,7 +43,6 @@
             fidget.enable = true;
           };
 
-          # Open/close dap-ui with debug sessions (nvf did this by default).
           extraConfigLua = ''
             do
               local dap, dapui = require('dap'), require('dapui')
@@ -63,7 +52,6 @@
             end
           '';
 
-          # nvf's default nvim-dap and gitsigns mappings.
           keymaps = [
             (mkKey "n" "<leader>dc" "function() require('dap').continue() end" "Continue")
             (mkKey "n" "<leader>dR" "function() require('dap').restart() end" "Restart")

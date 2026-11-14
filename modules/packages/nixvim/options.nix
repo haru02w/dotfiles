@@ -10,14 +10,12 @@
       };
 
       colorschemes.oxocarbon.enable = true;
-      # oxocarbon defines BlinkCmpMenuSelection as NONE/NONE, which shadows
-      # blink's default link to PmenuSel and hides the selected item.
+      # oxocarbon sets it to NONE, hiding the selected item
       highlightOverride.BlinkCmpMenuSelection.link = "PmenuSel";
 
       plugins.lz-n.enable = true;
 
       opts = {
-        # previously nvf defaults
         number = true;
         relativenumber = true;
         swapfile = false;
@@ -38,31 +36,26 @@
         expandtab = true;
         background = "dark";
 
-        # search case = smart
         ignorecase = true;
         smartcase = true;
 
         undofile = true;
 
-        # preferences
         cursorline = true;
         breakindent = true;
         linebreak = true;
         scrolloff = 10;
         sidescrolloff = 8;
 
-        # indentation
         tabstop = 4;
         shiftwidth = 4;
         softtabstop = 4;
         shiftround = true;
         smartindent = false;
 
-        # search
         hlsearch = true;
         incsearch = true;
 
-        # visual
         winborder = "single";
         showtabline = 1;
         colorcolumn = "100";
@@ -70,7 +63,6 @@
         matchtime = 2;
         completeopt = "menuone,noselect,noinsert";
         showmode = false;
-        # hide the cmdline when unused; ui2 shows messages in a floating window
         cmdheight = 0;
         pumheight = 10;
         pumblend = 10;
@@ -79,41 +71,31 @@
         concealcursor = "";
         synmaxcol = 300;
 
-        # file handling
         ttimeoutlen = 0;
         autoread = true;
         autowrite = false;
 
-        # behavior
         backspace = "indent,eol,nostop";
         selection = "inclusive";
         mouse = "a";
         fileencoding = "utf-8";
         guicursor = "n-v-c-ve-sm:block,i-ci:ver25,r-cr:hor20,o:hor50";
 
-        # command mode
         wildmenu = true;
         wildmode = "longest:full,full";
 
-        # diff
         diffopt = "linematch:60";
 
-        # fold
         foldlevel = 99;
         foldlevelstart = 99;
         foldenable = true;
-        # keep syntax highlighting on folded lines (foldexpr comes from
-        # treesitter, or LSP when the server supports folding ranges)
         foldtext = "";
 
-        # performance
         redrawtime = 10000;
         maxmempattern = 20000;
 
-        # clipboard
         clipboard = "unnamedplus";
 
-        # load project-local .nvim.lua (asks to :trust it first)
         exrc = true;
       };
 
@@ -121,12 +103,10 @@
         vim.opt.iskeyword:append("-")
         vim.opt.path:append("**")
 
-        -- experimental built-in messages/cmdline UI (no "Press ENTER" prompts)
         require('vim._core.ui2').enable({
           msg = { targets = 'msg' },
         })
 
-        -- built-in :Undotree
         vim.cmd.packadd('nvim.undotree')
       '';
 

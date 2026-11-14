@@ -10,7 +10,6 @@
               keymap.preset = "enter";
               completion = {
                 list.selection.preselect = false;
-                # Only open once a word is being typed
                 trigger.show_on_trigger_character = false;
               };
               signature = {
@@ -51,8 +50,6 @@
                     score_offset = 1;
                     opts.dictionary_files = [ "${pkgs.scowl}/share/dict/wamerican.50" ];
                   };
-                  # Rank avante's @mention / /command / #shortcut items high
-                  # inside the AvanteInput buffer (source self-guards by filetype).
                   avante = {
                     module = "blink-cmp-avante";
                     name = "Avante";
@@ -66,17 +63,13 @@
           blink-emoji.enable = true;
           blink-ripgrep.enable = true;
           blink-cmp-dictionary.enable = true;
-          # avante sidebar completions (@mentions, /commands, #shortcuts).
-          # the source only activates when filetype == AvanteInput.
           blink-cmp-avante.enable = true;
 
-          # loaded by blink's default snippet engine (built-in vim.snippet)
           friendly-snippets.enable = true;
         };
 
         dependencies.ripgrep.enable = true;
 
-        # no nixvim dependency option for wordnet
         extraPackages = with pkgs; [ wordnet ];
       };
     };

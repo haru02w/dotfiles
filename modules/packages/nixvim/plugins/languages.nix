@@ -4,37 +4,33 @@
     {
       nixvim.module = {
         lsp.servers = {
-          asm_lsp.enable = true; # assembly
-          clangd.enable = true; # clang
-          # python; a project's pyrightconfig.json still wins over this
+          asm_lsp.enable = true;
+          clangd.enable = true;
           basedpyright = {
             enable = true;
             config.settings.basedpyright.analysis.typeCheckingMode = "basic";
           };
-          # go; a project devshell's gopls (matching its go toolchain) wins over this
           gopls = {
             enable = true;
             packageFallback = true;
           };
-          superhtml.enable = true; # html
-          cssls.enable = true; # css
-          ts_ls.enable = true; # typescript
-          marksman.enable = true; # markdown
-          # dart (flutter-tools disabled); the server package is dart itself, so fall back
+          superhtml.enable = true;
+          cssls.enable = true;
+          ts_ls.enable = true;
+          marksman.enable = true;
           dartls = {
             enable = true;
             packageFallback = true;
           };
-          jdtls.enable = true; # java
-          nixd.enable = true; # nix
-          bashls.enable = true; # bash
-          lua_ls.enable = true; # lua
-          jsonls.enable = true; # json
-          yamlls.enable = true; # yaml
-          taplo.enable = true; # toml
-          sqls.enable = true; # sql
-          dockerls.enable = true; # docker
-          # opentofu
+          jdtls.enable = true;
+          nixd.enable = true;
+          bashls.enable = true;
+          lua_ls.enable = true;
+          jsonls.enable = true;
+          yamlls.enable = true;
+          taplo.enable = true;
+          sqls.enable = true;
+          dockerls.enable = true;
           tofu_ls = {
             enable = true;
             config.filetypes = [
@@ -44,10 +40,8 @@
           };
         };
 
-        # toolchains as fallbacks, so a project devshell's versions win over these
         dependencies = {
           go = {
-            # also provides gofmt
             enable = true;
             packageFallback = true;
           };
@@ -69,19 +63,16 @@
           };
         };
 
-        # empty .tf files default to "tf"
         filetype.extension.tf = "terraform";
 
         plugins = {
-          # rust (rust-analyzer + codelldb dap)
           rustaceanvim.enable = true;
 
-          # enableFormat
           conform-nvim = {
             enable = true;
             autoInstall = {
               enable = true;
-              # gofmt ships with go, already provided as a fallback by dependencies.go
+              # gofmt comes from dependencies.go
               overrides.gofmt = null;
             };
             settings.formatters_by_ft = {
@@ -106,7 +97,6 @@
             };
           };
 
-          # enableExtraDiagnostics
           lint = {
             enable = true;
             autoInstall.enable = true;
@@ -124,7 +114,6 @@
             };
           };
 
-          # enableDAP
           dap-python.enable = true;
           dap-go.enable = true;
           dap-lldb.enable = true;

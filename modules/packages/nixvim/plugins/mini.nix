@@ -46,8 +46,7 @@
       };
 
       extraConfigLua = ''
-        -- Jump half a page (up/down) and recenter as a single mini.animate scroll.
-        -- Cursor animation is suppressed for the jump; only the zz scroll animates.
+        -- half-page jump + zz as a single mini.animate scroll
         function _G.HalfPageJump(dir)
           local h = math.floor(vim.api.nvim_win_get_height(0) / 2)
           local cur = vim.fn.line('.')

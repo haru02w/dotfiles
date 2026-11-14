@@ -107,7 +107,6 @@
           lazygit.enable = true;
         };
 
-        # no nixvim dependency option for these
         extraPackages = with pkgs; [
           ffmpeg
           ghostscript
