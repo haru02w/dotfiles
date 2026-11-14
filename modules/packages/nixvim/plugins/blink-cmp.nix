@@ -13,6 +13,11 @@
                 # Only open once a word is being typed
                 trigger.show_on_trigger_character = false;
               };
+              signature = {
+                enabled = true;
+                trigger.show_on_accept = true;
+                window.show_documentation = true;
+              };
               sources = {
                 default = [
                   "snippets"
