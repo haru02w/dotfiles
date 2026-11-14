@@ -11,7 +11,11 @@
             enable = true;
             config.settings.basedpyright.analysis.typeCheckingMode = "basic";
           };
-          gopls.enable = true; # go
+          # go; a project devshell's gopls (matching its go toolchain) wins over this
+          gopls = {
+            enable = true;
+            packageFallback = true;
+          };
           superhtml.enable = true; # html
           cssls.enable = true; # css
           ts_ls.enable = true; # typescript
