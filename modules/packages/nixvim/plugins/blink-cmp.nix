@@ -25,8 +25,8 @@
                   "buffer"
                   "ripgrep"
                   "emoji"
-                  "dictionary"
                   "avante"
+                  "dictionary"
                 ];
                 providers = {
                   snippets.score_offset = 6;
@@ -47,7 +47,7 @@
                     module = "blink-cmp-dictionary";
                     name = "Dict";
                     async = true;
-                    score_offset = 1;
+                    score_offset = -100;
                     opts.dictionary_files = [ "${pkgs.scowl}/share/dict/wamerican.50" ];
                   };
                   avante = {
