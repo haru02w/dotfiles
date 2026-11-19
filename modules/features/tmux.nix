@@ -32,6 +32,7 @@
         baseIndex = 1;
         newSession = true;
         escapeTime = 0;
+        focusEvents = true;
         secureSocket = true;
         sensibleOnTop = true;
         customPaneNavigationAndResize = true;
