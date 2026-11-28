@@ -110,7 +110,6 @@
               markdown = [ "markdownlint-cli2" ];
               lua = [ "luacheck" ];
               sql = [ "sqlfluff" ];
-              dockerfile = [ "hadolint" ];
             };
           };
 
