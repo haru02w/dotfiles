@@ -18,6 +18,7 @@
     };
 
     # Schemas
+    schema.host.includes = [ den.batteries.mutual-provider ];
     schema.user = {
       classes = lib.mkDefault [ "homeManager" ];
       includes = [ den.batteries.mutual-provider ];
