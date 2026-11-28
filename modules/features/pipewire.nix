@@ -7,7 +7,6 @@
         alsa.enable = true;
         alsa.support32Bit = true;
         pulse.enable = true;
-        jack.enable = true;
       };
     };
     homeManager = { pkgs, ... }: { home.packages = [ pkgs.wiremix ]; };
