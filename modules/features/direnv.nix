@@ -4,7 +4,7 @@
     {
       programs.direnv.enable = true;
       programs.direnv.nix-direnv.enable = true;
-      home.sessionVariables.DIRENV_LOG_FORMAT = "";
+      programs.direnv.config.global.log_format = "-";
 
       home.packages = [ pkgs.devenv ];
     };
