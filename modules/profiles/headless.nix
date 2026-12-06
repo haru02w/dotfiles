@@ -2,6 +2,7 @@
 {
   den.aspects.headless = {
     includes = [
+      den.aspects.agents
       den.aspects.base
       den.aspects.git
       den.aspects.zsh
