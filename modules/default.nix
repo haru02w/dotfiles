@@ -31,6 +31,9 @@
     };
 
     # Standalone home-manager (non-NixOS)
-    homes.x86_64-linux."joaomillane@QIN-120868" = { };
+    homes.x86_64-linux = {
+      "joaomillane@QIN-120868" = { };
+      "haru02w@dev" = { };
+    };
   };
 }
