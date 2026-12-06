@@ -41,17 +41,9 @@ in
     homeManager = {
       nix = {
         settings = {
-          trusted-users = [
-            "root"
-            "@wheel"
-          ];
           experimental-features = [
             "nix-command"
             "flakes"
-          ];
-          system-features = [
-            "kvm"
-            "big-parallel"
           ];
           flake-registry = ""; # disable global flake registry
         };

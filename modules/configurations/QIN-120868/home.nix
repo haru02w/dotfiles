@@ -3,7 +3,6 @@
 {
   den.aspects."joaomillane@QIN-120868".homeManager =
     {
-      config,
       lib,
       pkgs,
       ...
@@ -12,7 +11,6 @@
       targets.genericLinux.enable = true;
 
       nix.package = pkgs.nix;
-      nix.settings.trusted-users = [ config.home.username ];
 
       home.packages = [ pkgs.glab ];
 
