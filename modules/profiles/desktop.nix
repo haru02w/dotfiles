@@ -42,14 +42,16 @@
         };
       };
     homeManager =
-      { pkgs, ... }:
+      { pkgs, self', ... }:
       {
         home.packages = with pkgs; [
           vesktop
           discord
         ];
 
-        programs.rbw.settings.pinentry = pkgs.pinentry-qt;
+        programs.rbw.settings.pinentry = self'.packages.pinentry-timeout.override {
+          pinentryPackage = pkgs.pinentry-qt;
+        };
       };
   };
 }
