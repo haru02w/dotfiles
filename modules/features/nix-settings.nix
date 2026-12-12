@@ -27,10 +27,6 @@ in
           ];
           flake-registry = ""; # disable global flake registry
         };
-        gc = {
-          automatic = true;
-          options = "--delete-older-than 7d";
-        };
         # Add each flake input on the registry, so I can use `self#config`
         registry = lib.mapAttrs (_: flake: { inherit flake; }) flakeInputs;
         # This lets nix commands still use <nixpkgs>
@@ -46,12 +42,6 @@ in
             "flakes"
           ];
           flake-registry = ""; # disable global flake registry
-        };
-
-        gc = {
-          automatic = true;
-          dates = "daily";
-          options = "--delete-older-than 3d";
         };
 
         registry = lib.mapAttrs (_: flake: { inherit flake; }) flakeInputs;

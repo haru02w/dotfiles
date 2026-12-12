@@ -16,6 +16,11 @@
       programs.nh = {
         enable = true;
         flake = "/home/haru02w/dotfiles";
+        # Replaces nix.gc: also drops stale gcroots (direnv, result links)
+        clean = {
+          enable = true;
+          extraArgs = "--keep-since 7d --keep 3";
+        };
       };
     };
     homeManager = _: { };
