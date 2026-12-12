@@ -12,6 +12,7 @@
 - Prefer the simplest solution. Removing lines beats adding them.
 - Build only what the current task needs. Add an abstraction or option when a real need appears.
 - Optimize only after a measurement shows a need.
+- When work items are independent, run them concurrently: async for I/O-bound work, threads or processes for CPU-bound work.
 - Give each module or function one concern.
 - Keep each piece of knowledge in one place, but accept small duplication over a wrong abstraction.
 - Let errors surface. Do not catch an error only to hide it or to add a silent fallback. Do not handle errors that cannot occur.
@@ -35,6 +36,8 @@
 
 - Edit files with the Edit tool. Use shell commands only when one change spans many edits or files.
 - Before a complex Bash command, give a short preamble that explains why it runs.
+- Use the whole machine. Send commands and tool calls in one batch when no result decides the next call; run them in sequence only when one does. For heavy work, also use the parallel options of tools (`make -j`, `xargs -P`, `--jobs`).
+- When a command gives verbose output, shape it to what the task needs: quiet or machine-readable flags, then `jq`, `grep`, or `tail`. Keep errors and warnings in the output.
 
 ## 6. Writing
 
