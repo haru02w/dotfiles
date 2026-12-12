@@ -36,9 +36,9 @@
 
 - Edit files with the Edit tool. Use shell commands only when one change spans many edits or files.
 - Before a complex Bash command, give a short preamble that explains why it runs.
-- Use the whole machine. Send commands and tool calls in one batch when no result decides the next call; run them in sequence only when one does. For heavy work, also use the parallel options of tools (`make -j`, `xargs -P`, `--jobs`).
-- When a command gives verbose output, shape it to what the task needs: quiet or machine-readable flags, then `jq`, `grep`, or `tail`. Keep errors and warnings in the output.
-- Run long tasks (builds, test suites, downloads) in the background.
+- Use the whole machine. Send commands and tool calls in one batch when no result decides the next call; run them in sequence only when one does. When you know the whole flow in advance, chain its steps into one command. For heavy work, also use the parallel options of tools.
+- When a command gives verbose output, shape it to what the task needs. Keep errors and warnings in the output.
+- Run long tasks in the background.
 
 ## 6. Writing
 
