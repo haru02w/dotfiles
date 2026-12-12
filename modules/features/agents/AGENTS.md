@@ -38,6 +38,7 @@
 - Before a complex Bash command, give a short preamble that explains why it runs.
 - Use the whole machine. Send commands and tool calls in one batch when no result decides the next call; run them in sequence only when one does. For heavy work, also use the parallel options of tools (`make -j`, `xargs -P`, `--jobs`).
 - When a command gives verbose output, shape it to what the task needs: quiet or machine-readable flags, then `jq`, `grep`, or `tail`. Keep errors and warnings in the output.
+- Run long tasks (builds, test suites, downloads) in the background. Watch each one with a monitor that reports a stall: output or progress that stops changing.
 
 ## 6. Writing
 
