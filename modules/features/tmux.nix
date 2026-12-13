@@ -41,6 +41,11 @@
           bind -T copy-mode-vi v send -X begin-selection
           bind -T copy-mode-vi C-v send -X rectangle-toggle
 
+          set -g popup-style default
+          set -g popup-border-style default
+
+          bind f if-shell -F "#{m:scratch-*,#{session_name}}" "detach-client" "run-shell \"tmux display-popup -E -w 80% -h 80% -c '#{client_name}' -d '#{pane_current_path}' 'tmux new-session -A -s scratch-#{session_name}'\""
+
           set -g status-interval 5
           set -g status-left-length 20
           set -g status-left ' #{?client_prefix,#[fg=${c.base0A}]󰌌,#{?pane_in_mode,#[fg=${c.base0B}]󰆏,#[fg=${c.base0D}]󰘳}}#[default] ┃'
