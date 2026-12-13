@@ -8,10 +8,7 @@
             enable = true;
             settings = {
               keymap.preset = "enter";
-              completion = {
-                list.selection.preselect = false;
-                trigger.show_on_trigger_character = false;
-              };
+              completion.list.selection.preselect = false;
               signature = {
                 enabled = true;
                 trigger.show_on_accept = true;
@@ -25,7 +22,6 @@
                   "buffer"
                   "ripgrep"
                   "emoji"
-                  "avante"
                   "dictionary"
                 ];
                 providers = {
@@ -50,11 +46,6 @@
                     score_offset = -100;
                     opts.dictionary_files = [ "${pkgs.scowl}/share/dict/wamerican.50" ];
                   };
-                  avante = {
-                    module = "blink-cmp-avante";
-                    name = "Avante";
-                    score_offset = 100;
-                  };
                 };
               };
             };
@@ -63,7 +54,6 @@
           blink-emoji.enable = true;
           blink-ripgrep.enable = true;
           blink-cmp-dictionary.enable = true;
-          blink-cmp-avante.enable = true;
 
           friendly-snippets.enable = true;
         };

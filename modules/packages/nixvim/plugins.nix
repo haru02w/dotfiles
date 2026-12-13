@@ -12,13 +12,15 @@
         in
         {
           extraPackages = [ pkgs.claude-agent-acp ];
+          extraPlugins = [ pkgs.vimPlugins.codecompanion-spinner-nvim ];
 
           plugins = {
-            avante = {
+            codecompanion = {
               enable = true;
               settings = {
-                provider = "claude-code";
-                input.provider = "snacks";
+                interactions.chat.adapter = "claude_code";
+                extensions.spinner.enabled = true;
+                display.chat.window.width = 0.4;
               };
             };
 
@@ -53,6 +55,15 @@
           '';
 
           keymaps = [
+            (mkKey "n" "<leader>aa" "function() vim.cmd('CodeCompanionChat Toggle') end" "Toggle AI chat")
+            {
+              mode = "x";
+              key = "<leader>aa";
+              action = "<cmd>CodeCompanionChat Add<CR>";
+              options.desc = "Add selection to AI chat";
+            }
+            (mkKey "n" "<leader>ap" "function() vim.cmd('CodeCompanionActions') end" "AI actions")
+
             (mkKey "n" "<leader>dc" "function() require('dap').continue() end" "Continue")
             (mkKey "n" "<leader>dR" "function() require('dap').restart() end" "Restart")
             (mkKey "n" "<leader>dq" "function() require('dap').terminate() end" "Terminate")
