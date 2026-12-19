@@ -13,6 +13,7 @@
         # temp
         home.packages = with pkgs; [
           claude-code
+          nodejs-slim # runs Claude Code hooks
         ];
       };
 
