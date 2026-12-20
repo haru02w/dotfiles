@@ -16,7 +16,7 @@
 - Give each module or function one concern.
 - Keep each piece of knowledge in one place, but accept small duplication over a wrong abstraction.
 - Let errors surface. Do not catch an error only to hide it or to add a silent fallback. Do not handle errors that cannot occur.
-- Write a comment only when the code cannot show why. Keep it very short.
+- Write a comment only as a guardrail, a fact that nothing else in the project shows, and without which a likely edit breaks something. Keep it very short.
 - Match the existing style. Do not reformat or refactor code that the task does not touch.
 - Remove the imports, variables, and functions that your change made unused. Mention other dead code, but do not remove it.
 
@@ -29,7 +29,7 @@
 ## 4. Git
 
 - Never add any AI attribution to commits or PRs.
-- Use Conventional Commits with a leading gitmoji: `<gitmoji> <type>(<scope>): <subject>`.
+- Use Conventional Commits: `<type>(<scope>): <subject>`.
 - Put one logical change in each commit. Commit only code that works.
 
 ## 5. Tools
