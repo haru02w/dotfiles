@@ -13,13 +13,12 @@
       # Replaced by mango
       # den.aspects.niri
       den.aspects.mango
-      den.aspects.vial
+      den.aspects.qmk
       den.aspects.ghostty
       den.aspects.noctalia
       den.aspects.zen
       den.aspects.vieb
       den.aspects.voxtype
-      den.aspects.lark
     ];
 
     nixos =
@@ -46,7 +45,6 @@
       {
         home.packages = with pkgs; [
           vesktop
-          discord
         ];
 
         programs.rbw.settings.pinentry = self'.packages.pinentry-timeout.override {

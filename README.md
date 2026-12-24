@@ -281,7 +281,7 @@ den.aspects.<name>.nixos = { pkgs, ... }: {
 
 `allowUnfree = true` is already set globally in
 [`modules/flake/nixpkgs.nix`](./modules/flake/nixpkgs.nix), so unfree packages
-(`discord`, `vesktop`, ...) just go straight in the package list — see
+(`claude-code`, ...) just go straight in the package list — see
 [`desktop.nix`](./modules/profiles/desktop.nix). For **insecure** packages, or
 if you later tighten `allowUnfree`, reach for the batteries:
 
