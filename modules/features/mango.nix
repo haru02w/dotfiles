@@ -93,12 +93,6 @@
             trackpad_accel_profile = 2;
             trackpad_accel_speed = 0.0;
 
-            # eDP-1 at origin (scale 1.25 -> logical 1536x864); Samsung to its right, top-aligned at x:1536,y:0.
-            monitor_rule = [
-              "make:Samsung Electric Company,model:C27F390,serial:HX5NA00324,x:1536,y:0"
-              "name:^eDP-1$,x:0,y:0,scale:1.25"
-            ];
-
             # General Layout
             # gap_inner_horizontal = 8;
             # gap_inner_vertical = 8;
@@ -243,9 +237,6 @@
               "NONE,XF86AudioMicMute,spawn,wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
               "NONE,XF86MonBrightnessUp,spawn,brightnessctl set 5%+"
               "NONE,XF86MonBrightnessDown,spawn,brightnessctl set 5%-"
-              "NONE,XF86KbdBrightnessUp,spawn,asusctl leds next"
-              "NONE,XF86KbdBrightnessDown,spawn,asusctl leds prev"
-              "NONE,XF86Launch4,spawn,asusctl profile next"
             ];
 
             # Mouse binds
