@@ -23,6 +23,15 @@
       wants = [ "power-profiles-daemon.service" ];
       after = [ "power-profiles-daemon.service" ];
     };
+    boot.kernelParams = [
+      "pcie_aspm.policy=powersupersave"
+    ];
+    boot.extraModprobeConfig = ''
+      options nvidia NVreg_EnableS0ixPowerManagement=1
+    '';
+    services.udev.extraRules = ''
+      ACTION=="add", SUBSYSTEM=="pci", ATTR{power/control}="auto"
+    '';
     services.logind.settings.Login = {
       HandleLidSwitch = "suspend";
       HandleLidSwitchExternalPower = "suspend";
