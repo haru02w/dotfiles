@@ -18,6 +18,7 @@
     imports = [
       inputs.nixos-hardware.nixosModules.asus-zephyrus-ga401
     ];
+    boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
     services.asusd.enable = true;
     systemd.services.asusd = {
       wants = [ "power-profiles-daemon.service" ];
