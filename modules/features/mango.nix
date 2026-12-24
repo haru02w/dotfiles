@@ -222,6 +222,7 @@
               "NONE,Print,spawn,${screenshot} region"
               "CTRL,Print,spawn,${screenshot}"
               "ALT,Print,spawn,${screenshot} window"
+              "SUPER+SHIFT,s,spawn,${screenshot} region"
 
               # Media playback
               "NONE,XF86AudioPlay,spawn,playerctl play-pause"
