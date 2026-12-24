@@ -19,6 +19,10 @@
       inputs.nixos-hardware.nixosModules.asus-zephyrus-ga401
     ];
     services.asusd.enable = true;
+    systemd.services.asusd = {
+      wants = [ "power-profiles-daemon.service" ];
+      after = [ "power-profiles-daemon.service" ];
+    };
     services.logind.settings.Login = {
       HandleLidSwitch = "suspend";
       HandleLidSwitchExternalPower = "suspend";
