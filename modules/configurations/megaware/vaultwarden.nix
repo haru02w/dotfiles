@@ -18,7 +18,8 @@
       };
 
       systemd.services.vaultwarden = {
-        unitConfig.RequiresMountsFor = dataDir;
+        # DATA is mounted by zfs-mount (no mount unit): skip if the pool is missing.
+        unitConfig.ConditionPathIsMountPoint = dataDir;
         serviceConfig.ReadWritePaths = [ dataDir ];
       };
       systemd.tmpfiles.rules = [ "d ${dataDir} 0700 vaultwarden vaultwarden -" ];

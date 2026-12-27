@@ -13,6 +13,10 @@
         inherit dataDir;
       };
 
+      # DATA is mounted by zfs-mount (no mount unit): skip if the pool is missing,
+      # else initdb runs on an empty rpool dir.
+      systemd.services.postgresql.unitConfig.ConditionPathIsMountPoint = "/data/services/postgres";
+
       # Outside /var/lib, so the module does not create it.
       systemd.tmpfiles.rules = [ "d ${dataDir} 0700 postgres postgres -" ];
     };

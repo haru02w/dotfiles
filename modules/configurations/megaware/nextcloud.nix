@@ -15,6 +15,17 @@
         }
       ];
 
+      # DATA is mounted by zfs-mount (no mount unit): skip if the pool is missing,
+      # else nextcloud-setup installs a new instance on an empty rpool dir.
+      systemd.services =
+        lib.genAttrs [ "nextcloud-setup" "nextcloud-cron" "nextcloud-update-db" "phpfpm-nextcloud" ]
+          (_: {
+            unitConfig.ConditionPathIsMountPoint = [
+              config.services.nextcloud.home
+              config.services.nextcloud.settings.datadirectory
+            ];
+          });
+
       services.nextcloud = {
         enable = true;
         # Pinned: Nextcloud upgrades one major version at a time.
