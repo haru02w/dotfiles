@@ -1,7 +1,20 @@
 {
   den.aspects.megaware.nixos =
-    { lib, pkgs, ... }:
     {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      # Reached only through cloudflared; TrueNAS-style 30xxx app port.
+      services.nginx.virtualHosts.${config.services.nextcloud.hostName}.listen = [
+        {
+          addr = "127.0.0.1";
+          port = 30027;
+        }
+      ];
+
       services.nextcloud = {
         enable = true;
         # Pinned: Nextcloud upgrades one major version at a time.
