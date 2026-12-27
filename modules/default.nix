@@ -1,4 +1,5 @@
 {
+  inputs,
   lib,
   den,
   ...
@@ -28,6 +29,11 @@
     hosts = {
       x86_64-linux.zephyrus.users.haru02w = { };
       x86_64-linux."zephyrus-wsl".users.haru02w = { };
+      x86_64-linux.megaware = {
+        instantiate = inputs.nixpkgs-stable.lib.nixosSystem;
+        home-manager.module = inputs.home-manager-stable.nixosModules.home-manager;
+        users.haru02w = { };
+      };
     };
 
     # Standalone home-manager (non-NixOS)
