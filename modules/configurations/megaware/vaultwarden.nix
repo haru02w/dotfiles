@@ -1,0 +1,26 @@
+{
+  den.aspects.megaware.nixos =
+    let
+      dataDir = "/data/services/vaultwarden/data";
+    in
+    {
+      services.vaultwarden = {
+        enable = true;
+        dbBackend = "postgresql";
+        configurePostgres = true;
+        # $DATA_FOLDER/config.json (admin panel) overrides these and holds
+        # domain and admin_token.
+        config = {
+          DATA_FOLDER = dataDir;
+          ROCKET_ADDRESS = "127.0.0.1";
+          ROCKET_PORT = 8222;
+        };
+      };
+
+      systemd.services.vaultwarden = {
+        unitConfig.RequiresMountsFor = dataDir;
+        serviceConfig.ReadWritePaths = [ dataDir ];
+      };
+      systemd.tmpfiles.rules = [ "d ${dataDir} 0700 vaultwarden vaultwarden -" ];
+    };
+}
