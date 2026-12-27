@@ -1,0 +1,34 @@
+{
+  den.aspects.megaware.nixos =
+    { lib, pkgs, ... }:
+    {
+      services.nextcloud = {
+        enable = true;
+        # Pinned: Nextcloud upgrades one major version at a time.
+        package = pkgs.nextcloud35;
+        hostName = "cloud.haru02w.eu.org";
+        home = "/data/services/nextcloud/home";
+        https = true;
+        configureRedis = true;
+        database.createLocally = true;
+        config.dbtype = "pgsql";
+        maxUploadSize = "15G";
+        phpOptions = {
+          # The module sets memory_limit to maxUploadSize.
+          memory_limit = lib.mkForce "1G";
+          "opcache.interned_strings_buffer" = "64";
+          "opcache.memory_consumption" = "256";
+        };
+        settings = {
+          datadirectory = "/data/services/nextcloud/data";
+          # Requests arrive from cloudflared on localhost.
+          trusted_proxies = [
+            "127.0.0.1"
+            "::1"
+          ];
+          forwarded_for_headers = [ "HTTP_CF_CONNECTING_IP" ];
+          preview_ffmpeg_path = lib.getExe pkgs.ffmpeg;
+        };
+      };
+    };
+}
