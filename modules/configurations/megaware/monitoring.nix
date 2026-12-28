@@ -66,10 +66,15 @@
           # Not the Kingston SA400 (rpool, USB): it reports attribute 246 twice,
           # which makes the exporter fail the whole scrape.
           devices = map (id: "/dev/disk/by-id/${id}") [
+            # DATA (raidz1)
             "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K1SLTPHF"
             "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K7AP4TT2"
             "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K3RLA0P7"
             "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K2JPLXLY"
+            # rpool (3-way mirror with the Kingston)
+            "ata-FUJITSU_MJA2160BH_G2_K95BT9826HSW"
+            "ata-FUJITSU_MJA2160BH_G2_K95BT9926SR8"
+            # In no pool.
             "nvme-PUSKILL_SSD_128GB_AA000000000000000008"
           ];
         };
