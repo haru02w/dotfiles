@@ -23,7 +23,11 @@
 
     # Default ARC max is half the RAM (~8 GB) and shrinks too slowly under pressure;
     # the services (Immich ML, Nextcloud, ...) ran out of memory with it.
-    boot.extraModprobeConfig = "options zfs zfs_arc_max=${toString (4 * 1024 * 1024 * 1024)}";
+    # l2arc_noprefetch=0: also keep sequential reads in the NVMe L2ARC (nvme.nix), so
+    # Immich's 1.1 GB text model loads from the NVMe instead of the HDDs.
+    boot.extraModprobeConfig = ''
+      options zfs zfs_arc_max=${toString (4 * 1024 * 1024 * 1024)} l2arc_noprefetch=0
+    '';
 
     services.zfs = {
       autoScrub = {
