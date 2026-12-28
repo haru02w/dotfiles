@@ -74,7 +74,7 @@
             # rpool (3-way mirror with the Kingston)
             "ata-FUJITSU_MJA2160BH_G2_K95BT9826HSW"
             "ata-FUJITSU_MJA2160BH_G2_K95BT9926SR8"
-            # In no pool.
+            # DATA L2ARC + swap (nvme.nix).
             "nvme-PUSKILL_SSD_128GB_AA000000000000000008"
           ];
         };
