@@ -34,6 +34,11 @@
         home-manager.module = inputs.home-manager-stable.nixosModules.home-manager;
         users.haru02w = { };
       };
+      x86_64-linux."home-proxy" = {
+        instantiate = inputs.nixpkgs-stable.lib.nixosSystem;
+        home-manager.module = inputs.home-manager-stable.nixosModules.home-manager;
+        users.haru02w = { };
+      };
     };
 
     # Standalone home-manager (non-NixOS)
