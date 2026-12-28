@@ -43,6 +43,7 @@
       {
         home.packages = with pkgs; [
           vesktop
+          bluetui
         ];
 
         programs.rbw.settings.pinentry = self'.packages.pinentry-timeout.override {
