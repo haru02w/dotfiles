@@ -27,6 +27,8 @@
             (job "nextcloud" exporters.nextcloud.port)
             (job "authelia" 9959)
             (job "cloudflared" 20241)
+            (job "immich-api" 30281)
+            (job "immich-microservices" 30282)
             (
               job "incus" 8444
               // {

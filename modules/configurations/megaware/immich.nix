@@ -22,6 +22,12 @@
         host = "0.0.0.0";
         port = 30283;
         inherit mediaLocation;
+        # Prometheus metrics, scraped in monitoring.nix. The firewall keeps these ports local.
+        environment = {
+          IMMICH_TELEMETRY_INCLUDE = "all";
+          IMMICH_API_METRICS_PORT = "30281";
+          IMMICH_MICROSERVICES_METRICS_PORT = "30282";
+        };
         settings = {
           server.externalDomain = "https://${domain}";
           newVersionCheck.enabled = false;
