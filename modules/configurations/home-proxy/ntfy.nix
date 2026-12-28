@@ -32,6 +32,7 @@
           proxyPass = "http://127.0.0.1:${toString port}";
           proxyWebsockets = true;
           extraConfig = ''
+            limit_req zone=perip burst=40 nodelay;
             # Subscriptions are long-lived streams.
             proxy_buffering off;
             proxy_read_timeout 3m;
