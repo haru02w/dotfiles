@@ -1,9 +1,9 @@
-# megaware is a server: NixOS stable + LTS kernel, unlike the other hosts
-# (which follow nixos-unstable). Wired up via the host entity's `instantiate`
-# and `home-manager.module` in modules/default.nix.
+# Servers: NixOS stable + LTS kernel, unlike the desktops (nixos-unstable).
+# A host that includes this aspect must also set `instantiate` and
+# `home-manager.module` to the stable inputs in modules/default.nix.
 { inputs, lib, ... }:
 let
-  # nix-settings registers `nixpkgs` (unstable); on this host it means stable.
+  # nix-settings registers `nixpkgs` (unstable); on these hosts it means stable.
   registry.nixpkgs.flake = lib.mkForce inputs.nixpkgs-stable;
 in
 {
@@ -15,7 +15,7 @@ in
     };
   };
 
-  den.aspects.megaware = {
+  den.aspects.stable-channel = {
     nixos =
       { pkgs, ... }:
       {

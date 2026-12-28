@@ -8,6 +8,7 @@
   den.aspects.megaware = {
     includes = [
       den.aspects.headless
+      den.aspects.stable-channel
     ];
     nixos = _: {
       # Decrypt with the SSH host key (recipient "megaware" in .sops.yaml), not a personal age key.
