@@ -26,6 +26,11 @@
             ];
           });
 
+      # No rpool writes: access logs go to the journal (-> VictoriaLogs), and the
+      # Redis cache keeps nothing on disk.
+      services.nginx.commonHttpConfig = "access_log syslog:server=unix:/dev/log;";
+      services.redis.servers.nextcloud.save = [ ];
+
       services.nextcloud = {
         enable = true;
         # Pinned: Nextcloud upgrades one major version at a time.

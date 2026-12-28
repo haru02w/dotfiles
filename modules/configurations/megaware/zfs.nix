@@ -29,6 +29,11 @@
       options zfs zfs_arc_max=${toString (4 * 1024 * 1024 * 1024)} l2arc_noprefetch=0
     '';
 
+    # rpool only boots the system (its disks are slow USB HDDs). Created once:
+    #   DATA/system/tmp -> /tmp, DATA/system/var-tmp -> /var/tmp (sync=disabled)
+    #   zfs set atime=off rpool/root rpool/var rpool/home
+    # Services keep their state on DATA (see the service modules).
+
     services.zfs = {
       autoScrub = {
         enable = true;

@@ -52,6 +52,19 @@
       systemd.services.systemd-journal-upload = {
         after = [ "victorialogs.service" ];
         wants = [ "victorialogs.service" ];
+        # Keep the upload cursor in RAM like the journal itself (no rpool writes).
+        serviceConfig = {
+          RuntimeDirectory = "systemd-journal-upload";
+          ExecStart = [
+            ""
+            "${config.systemd.package}/lib/systemd/systemd-journal-upload --save-state=/run/systemd-journal-upload/state"
+          ];
+        };
+      };
+      # Logs live in VictoriaLogs (DATA); the journal is only a RAM buffer before upload.
+      services.journald.settings.Journal = {
+        Storage = "volatile";
+        RuntimeMaxUse = "256M";
       };
 
       services.prometheus.exporters = {

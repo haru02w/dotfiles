@@ -103,6 +103,8 @@
 
       services.grafana = {
         enable = true;
+        # Dataset DATA/services/grafana: nothing but booting writes to rpool.
+        dataDir = "/data/services/grafana";
         declarativePlugins = with pkgs.grafanaPlugins; [
           # Not built in since Grafana 13; the VictoriaMetrics datasource uses it.
           prometheus

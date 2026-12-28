@@ -3,7 +3,8 @@
 # Break-glass: /auth/login?autoLaunch=0 with admin haru02w, password in sops.
 # ML model cache /var/cache/immich is dataset DATA/services/immich-ml-cache (L2ARC-backed):
 # on rpool's USB disks the 1.1 GB text model took ~60 s to load, so every search after
-# the idle unload took a minute.
+# the idle unload took a minute. Its job queue (/var/lib/redis-immich) is dataset
+# DATA/services/redis-immich, so it does not write to rpool.
 {
   den.aspects.megaware.nixos =
     { config, ... }:
