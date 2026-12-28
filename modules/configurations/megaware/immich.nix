@@ -41,7 +41,12 @@
             ocr.concurrency = 1;
           };
         };
-        machine-learning.environment.MACHINE_LEARNING_MODEL_TTL = "120";
+        machine-learning.environment = {
+          MACHINE_LEARNING_MODEL_TTL = "120";
+          # Face, smart search and OCR jobs run in parallel; one thread each instead
+          # of all 4 cores each (12 threads on 4 cores) keeps the load sane.
+          MACHINE_LEARNING_MODEL_INTRA_OP_THREADS = "1";
+        };
       };
 
       networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ config.services.immich.port ];
