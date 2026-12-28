@@ -24,15 +24,19 @@
     in
     {
       sops.secrets =
-        lib.genAttrs [
-          "authelia-jwt-secret"
-          "authelia-session-secret"
-          "authelia-storage-key"
-          "authelia-oidc-hmac"
-          "authelia-oidc-jwk"
-          "authelia-ldap-password"
-          "authelia-smtp-password"
-        ] (_: { restartUnits = [ unit ]; });
+        lib.genAttrs
+          [
+            "authelia-jwt-secret"
+            "authelia-session-secret"
+            "authelia-storage-key"
+            "authelia-oidc-hmac"
+            "authelia-oidc-jwk"
+            "authelia-ldap-password"
+            "authelia-smtp-password"
+          ]
+          (_: {
+            restartUnits = [ unit ];
+          });
 
       services.postgresql = {
         ensureDatabases = [ instance.user ];
@@ -90,15 +94,18 @@
             sender = "Authelia <${mail}>";
           };
           totp.issuer = domain;
-          identity_providers.oidc.authorization_policies.incus-admins = {
-            default_policy = "deny";
-            rules = [
-              {
-                policy = "two_factor";
-                subject = "group:incus-admins";
-              }
-            ];
-          };
+          # Only members of the lldap group of the same name get a token.
+          identity_providers.oidc.authorization_policies =
+            lib.genAttrs [ "incus-admins" "grafana-admins" ]
+              (group: {
+                default_policy = "deny";
+                rules = [
+                  {
+                    policy = "two_factor";
+                    subject = "group:${group}";
+                  }
+                ];
+              });
           identity_providers.oidc.clients = [
             (
               client
@@ -138,6 +145,24 @@
                 token_endpoint_auth_method = "client_secret_basic";
               }
             )
+            (
+              client
+              // {
+                client_id = "grafana";
+                client_name = "Grafana";
+                client_secret = "$pbkdf2-sha512$310000$0HBDxmm7a9Bj0N/GeP7dJA$zAIxsDy9ErHV8wVAg7gAsqMqaKMmY1N3cLpvVNr6sd.3K/appXbgbd3quxy09j1pfiiwS/z/.V9OJLTZ0P3l3w";
+                authorization_policy = "grafana-admins";
+                redirect_uris = [ "https://grafana.${domain}/login/generic_oauth" ];
+                scopes = [
+                  "openid"
+                  "profile"
+                  "email"
+                  "groups"
+                ];
+                grant_types = [ "authorization_code" ];
+                token_endpoint_auth_method = "client_secret_basic";
+              }
+            )
             # Public client per Authelia's Incus guide; Incus checks the JWT audience.
             {
               client_id = "incus";
@@ -166,6 +191,9 @@
         };
       };
 
+      # The startup check fails when lldap is not listening yet.
+      systemd.services.authelia-main.after = [ "lldap.service" ];
+      systemd.services.authelia-main.wants = [ "lldap.service" ];
       systemd.services.authelia-main.serviceConfig.LoadCredential = [
         "ldap-password:${secrets.authelia-ldap-password.path}"
         "smtp-password:${secrets.authelia-smtp-password.path}"

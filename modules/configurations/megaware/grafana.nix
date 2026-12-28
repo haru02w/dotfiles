@@ -1,0 +1,175 @@
+# Grafana for VictoriaMetrics/VictoriaLogs (monitoring.nix), login through Authelia.
+# Break-glass: /login?disableAutoLogin with user admin, password in sops.
+{
+  den.aspects.megaware.nixos =
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      inherit (config.sops) secrets;
+      domain = "grafana.haru02w.eu.org";
+      auth = "https://auth.haru02w.eu.org/api/oidc";
+      file = secret: "$__file{${secret.path}}";
+
+      # grafana.com dashboards pinned by revision; ${DS_*} inputs point to VictoriaMetrics.
+      dashboards = pkgs.runCommand "grafana-dashboards" { } ''
+        mkdir $out
+        ${lib.concatMapStrings
+          (
+            d:
+            let
+              src = pkgs.fetchurl {
+                url = "https://grafana.com/api/dashboards/${toString d.id}/revisions/${toString d.rev}/download";
+                inherit (d) hash;
+              };
+            in
+            ''
+              sed -E 's/\$\{DS_[A-Z_]+\}/victoriametrics/g' ${src} > $out/${d.name}.json
+            ''
+          )
+          [
+            {
+              name = "node-exporter-full";
+              id = 1860;
+              rev = 46;
+              hash = "sha256-5Y3cXcU11MkB+U2pZIvD49Wue2946Y4YW86LKJlhzqM=";
+            }
+            {
+              name = "zfs";
+              id = 7845;
+              rev = 4;
+              hash = "sha256-zJD1o7oQY711mZqNUKjqKBixN88lAjXDAiWCpUEut9c=";
+            }
+            {
+              name = "smartctl";
+              id = 22604;
+              rev = 4;
+              hash = "sha256-ah36BdFIcaprUz39hRzuYVzfp3diEBckmalMaOls5kY=";
+            }
+            {
+              name = "postgresql";
+              id = 9628;
+              rev = 8;
+              hash = "sha256-UhusNAZbyt7fJV/DhFUK4FKOmnTpG0R15YO2r+nDnMc=";
+            }
+            {
+              name = "nextcloud";
+              id = 20716;
+              rev = 2;
+              hash = "sha256-GDb84yQI/K8GeE2sjWCFPWox0q2eExmLbpU0pmUsGPU=";
+            }
+            {
+              name = "cloudflared";
+              id = 17457;
+              rev = 6;
+              hash = "sha256-d7MstCOpekh1vsuVqk+kRqUxOavyYTK6bjAtplQajuU=";
+            }
+            {
+              name = "incus";
+              id = 19727;
+              rev = 2;
+              hash = "sha256-3+f11v3qfTmM6poCwjUAlQmyZNs9X0TwcCdxFTreyuQ=";
+            }
+            {
+              name = "victoriametrics";
+              id = 10229;
+              rev = 65;
+              hash = "sha256-l5kyg/uobHQiEWoDnqaCVsd/ofjFEGKkOUQgL5iB15A=";
+            }
+          ]
+        }
+      '';
+    in
+    {
+      sops.secrets =
+        lib.genAttrs [ "grafana-admin-password" "grafana-secret-key" "grafana-oidc-secret" ]
+          (_: {
+            owner = "grafana";
+            restartUnits = [ "grafana.service" ];
+          });
+
+      services.postgresql = {
+        ensureDatabases = [ "grafana" ];
+        ensureUsers = [
+          {
+            name = "grafana";
+            ensureDBOwnership = true;
+          }
+        ];
+      };
+
+      services.grafana = {
+        enable = true;
+        declarativePlugins = with pkgs.grafanaPlugins; [
+          # Not built in since Grafana 13; the VictoriaMetrics datasource uses it.
+          prometheus
+          victoriametrics-logs-datasource
+        ];
+        settings = {
+          server = {
+            http_addr = "127.0.0.1";
+            http_port = 30300;
+            inherit domain;
+            root_url = "https://${domain}/";
+          };
+          database = {
+            type = "postgres";
+            host = "/run/postgresql";
+            name = "grafana";
+            user = "grafana";
+          };
+          security = {
+            admin_password = file secrets.grafana-admin-password;
+            secret_key = file secrets.grafana-secret-key;
+          };
+          auth.oauth_auto_login = true;
+          "auth.generic_oauth" = {
+            enabled = true;
+            name = "Authelia";
+            icon = "signin";
+            client_id = "grafana";
+            client_secret = file secrets.grafana-oidc-secret;
+            scopes = "openid profile email groups";
+            empty_scopes = false;
+            auth_url = "${auth}/authorization";
+            token_url = "${auth}/token";
+            api_url = "${auth}/userinfo";
+            login_attribute_path = "preferred_username";
+            groups_attribute_path = "groups";
+            name_attribute_path = "name";
+            use_pkce = true;
+            # Authelia only lets grafana-admins log in (policy in authelia.nix).
+            role_attribute_path = "contains(groups[*], 'grafana-admins') && 'GrafanaAdmin' || 'Viewer'";
+            allow_assign_grafana_admin = true;
+          };
+        };
+        provision = {
+          enable = true;
+          datasources.settings.datasources = [
+            {
+              name = "VictoriaMetrics";
+              type = "prometheus";
+              uid = "victoriametrics";
+              url = "http://127.0.0.1:8428";
+              isDefault = true;
+            }
+            {
+              name = "VictoriaLogs";
+              type = "victoriametrics-logs-datasource";
+              uid = "victorialogs";
+              url = "http://127.0.0.1:9428";
+            }
+          ];
+          dashboards.settings.providers = [
+            {
+              name = "megaware";
+              options.path = dashboards;
+            }
+          ];
+        };
+      };
+    };
+}
