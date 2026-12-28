@@ -34,6 +34,9 @@
             autoRegister = true;
             autoLaunch = true;
           };
+          # Multilingual smart search (Portuguese + English, no language setting needed).
+          # Changing it requires re-running the "Smart Search: All" job.
+          machineLearning.clip.modelName = "ViT-B-32-SigLIP2-256__webli";
           # ML jobs one at a time; the ML service also unloads idle models (below).
           job = {
             faceDetection.concurrency = 1;
@@ -58,8 +61,8 @@
         immich-machine-learning.serviceConfig = {
           CPUWeight = 20;
           IOWeight = 20;
-          # Face, CLIP and OCR models loaded together need more than 3G.
-          MemoryMax = "4G";
+          # Face, SigLIP2 (~3G, every multilingual model) and OCR models together during big backlogs.
+          MemoryMax = "6G";
         };
       };
     };
