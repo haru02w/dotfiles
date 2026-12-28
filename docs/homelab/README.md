@@ -1,0 +1,58 @@
+# Homelab state (2026-12-28)
+
+Summary of the megaware / home-proxy build-out, to continue later.
+Config lives in this repo (den framework); this file records decisions and open work.
+
+## Hosts
+
+- **megaware** (home server, control center): NixOS 26.11 stable + LTS kernel (`stable-channel` aspect).
+  - rpool: 3-way ZFS mirror (2x Fujitsu 160G + Kingston 120G, all USB), boot only. Must stay idle.
+  - DATA: 4x4TB raidz1 (`/data`). All service state lives here.
+  - Puskill NVMe: p1 32G swap (prio 1, below zram), p2 L2ARC for DATA (`nvme.nix`).
+  - ZFS ARC capped at 4G; `l2arc_noprefetch=0` (`zfs.nix`).
+- **home-proxy**: Oracle Always Free E2.1.Micro VPS, NixOS 26.11, IP 157.151.28.217.
+  - Deploy from megaware: `nixos-rebuild switch --flake .#home-proxy --target-host root@157.151.28.217`.
+  - OCI managed with OpenTofu: canonical clone + state on megaware `~/infrastructure` (zephyrus copy is stale).
+  - Everything in OCI must stay Always Free.
+
+## Services (megaware)
+
+| Service | Port (127.0.0.1) | Public | Notes |
+|---|---|---|---|
+| Vaultwarden | 30032 | bw (tunnel) | config.json overrides env (argon2 admin token, ip_header) |
+| Nextcloud 35 | 30027 | cloud (tunnel) | web chunk size 50 MiB (Cloudflare 100 MB limit); store apps re-added by user |
+| Authelia | 30091 | auth (tunnel) | OIDC for Nextcloud, Vaultwarden, Immich, Grafana, Incus; users in lldap |
+| lldap | 30389/30170 | no | UI via `ssh -L 30170:localhost:30170 megaware` |
+| Grafana | 30300 | grafana (tunnel) | dataDir on DATA; dashboards pinned + jq fixes in `grafana.nix` |
+| Incus (LTS) | 30443 (TLS) | incus (tunnel, HTTPS+NoTLSVerify) | pool DATA/incus, LAN bridge br0, OIDC gated to lldap group incus-admins |
+| Immich 3.4 | 30283 | photos (home-proxy, DNS only) | see Immich section |
+| VictoriaMetrics/Logs | 8428/9428 | no | metrics 1y, logs 90d |
+| Postgres 18 | socket | no | shared by all services, VectorChord for Immich |
+
+Cloudflare tunnel origins are HTTP (exception: Incus, TLS only). Only `photos` bypasses the tunnel.
+
+## Key decisions
+
+- **Secrets**: per host. `secrets/secrets.yaml` = only haru02w password; `secrets/<host>.yaml`.
+  Recipients: personal age key + host SSH key. Personal key = ssh-to-age of Bitwarden "haru02w ssh key".
+  Edit megaware secrets as root: `SOPS_AGE_KEY=$(ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key) sops ...`.
+  home-proxy secrets can only be edited on home-proxy (or with the personal key).
+- **rpool idle**: /tmp, /var/tmp = DATA/system/*; redis-immich, grafana, immich-ml-cache, victoria* on DATA;
+  journald volatile (logs go to VictoriaLogs); nginx access log via syslog. Exceptions: tailscale state, Nix store on deploys.
+- **Alerts**: vmalert -> Alertmanager -> ntfy (home-proxy, tailnet IP 100.109.250.48), topics alerts/zfs/uptime.
+  ZED and smartd also post to ntfy `zfs`. Email only for password resets.
+- **Snapshots**: sanoid (`snapshots.nix`) DATA: 24h/14d/8w/12m/3y; rpool system: 7d/4w/3m. Excludes victoria*, immich-ml-cache, DATA/incus.
+- **SMART**: smartd short daily 03:00, long 15th 01:00 (scrub runs monthly on the 1st).
+- **Tailscale**: aspect on all headless hosts; megaware advertises 192.168.0.0/24 + exit node.
+- **Immich**: model ViT-B-32-SigLIP2-256 (multilingual PT/EN); ML one thread per model, MemoryMax 6G, TTL 120s.
+  First search after idle ~6s (accepted), warm ~0.35s. Nextcloud photos imported per user and deleted from Nextcloud.
+
+## Open work
+
+1. **Backups** (user TODO): none exist. Include Nextcloud, Vaultwarden, Postgres, Immich; offline copy of the personal age key.
+   After backups: snapshots holding deleted Nextcloud photos may expire.
+2. Move `photos` back behind the Cloudflare tunnel once Immich v4 (resumable uploads, PR immich-app/immich#22385)
+   is in nixpkgs and the mobile app uses it; then drop `home-proxy/megaware-ingress.nix` and Immich's tailnet listen.
+3. Optional: sanoid yearly 3 -> 10 (decade milestones), not decided.
+4. Fujitsu K95BT9826HSW (rpool) has 4 offline-uncorrectable sectors: watch alerts, plan replacement.
+5. Verify sanoid pruning after 24h; Uptime Kuma admin password in `secrets/home-proxy.yaml`.
