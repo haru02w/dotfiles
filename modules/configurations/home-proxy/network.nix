@@ -14,6 +14,12 @@
         enable = true;
         recommendedTlsSettings = true;
         recommendedProxySettings = true;
+        # Unknown hostnames would otherwise get the first vhost (ntfy).
+        virtualHosts."_" = {
+          default = true;
+          rejectSSL = true;
+          locations."/".return = "444";
+        };
       };
       security.acme = {
         acceptTerms = true;
