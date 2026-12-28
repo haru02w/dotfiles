@@ -7,13 +7,15 @@
       ...
     }:
     {
-      # Reached only through cloudflared; TrueNAS-style 30xxx app port.
+      # Public traffic arrives from home-proxy over the tailnet (no Cloudflare
+      # 100 MB upload limit); the firewall opens the port on tailscale0 only.
       services.nginx.virtualHosts.${config.services.nextcloud.hostName}.listen = [
         {
-          addr = "127.0.0.1";
+          addr = "0.0.0.0";
           port = 30027;
         }
       ];
+      networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 30027 ];
 
       # DATA is mounted by zfs-mount (no mount unit): skip if the pool is missing,
       # else nextcloud-setup installs a new instance on an empty rpool dir.
@@ -45,12 +47,13 @@
         };
         settings = {
           datadirectory = "/data/services/nextcloud/data";
-          # Requests arrive from cloudflared on localhost.
+          # home-proxy (tailnet IP); localhost for local tools.
           trusted_proxies = [
+            "100.109.250.48"
             "127.0.0.1"
             "::1"
           ];
-          forwarded_for_headers = [ "HTTP_CF_CONNECTING_IP" ];
+          forwarded_for_headers = [ "HTTP_X_FORWARDED_FOR" ];
           preview_ffmpeg_path = lib.getExe pkgs.ffmpeg;
           # Authelia SSO; provider is set with `occ user_oidc:provider`.
           user_oidc = {

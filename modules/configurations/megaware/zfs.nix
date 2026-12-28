@@ -21,6 +21,10 @@
       options = [ "nofail" ];
     };
 
+    # Default ARC max is half the RAM (~8 GB) and shrinks too slowly under pressure;
+    # the services (Immich ML, Nextcloud, ...) ran out of memory with it.
+    boot.extraModprobeConfig = "options zfs zfs_arc_max=${toString (4 * 1024 * 1024 * 1024)}";
+
     services.zfs = {
       autoScrub = {
         enable = true;
