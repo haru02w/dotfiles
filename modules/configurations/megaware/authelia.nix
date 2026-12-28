@@ -163,6 +163,27 @@
                 token_endpoint_auth_method = "client_secret_basic";
               }
             )
+            (
+              client
+              // {
+                client_id = "immich";
+                client_name = "Immich";
+                client_secret = "$pbkdf2-sha512$310000$htaANFZ5SYXY2eM3YoAqlQ$E2ajG0TIAiytUHZthBPHolT6GvXE0QUh.u/EnepV6rU4H9HaJ5lrNaMYElc4uu3h5yieJyUXAPobNZaSrYQvIg";
+                redirect_uris = [
+                  "https://photos.${domain}/auth/login"
+                  "https://photos.${domain}/user-settings"
+                  # Mobile app.
+                  "app.immich:///oauth-callback"
+                ];
+                scopes = [
+                  "openid"
+                  "profile"
+                  "email"
+                ];
+                grant_types = [ "authorization_code" ];
+                token_endpoint_auth_method = "client_secret_basic";
+              }
+            )
             # Public client per Authelia's Incus guide; Incus checks the JWT audience.
             {
               client_id = "incus";
