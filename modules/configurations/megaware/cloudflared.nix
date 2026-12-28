@@ -15,7 +15,7 @@
         after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
         serviceConfig = {
-          ExecStart = "${lib.getExe pkgs.cloudflared} tunnel --no-autoupdate run --token-file %d/token";
+          ExecStart = "${lib.getExe pkgs.cloudflared} tunnel --no-autoupdate --metrics 127.0.0.1:20241 run --token-file %d/token";
           LoadCredential = "token:${config.sops.secrets.cloudflared-token.path}";
           DynamicUser = true;
           Restart = "always";

@@ -60,6 +60,11 @@
         settings = {
           theme = "auto";
           server.address = "tcp://127.0.0.1:30091/";
+          # Scraped by VictoriaMetrics (monitoring.nix).
+          telemetry.metrics = {
+            enabled = true;
+            address = "tcp://127.0.0.1:9959/metrics";
+          };
           session.cookies = [
             {
               inherit domain;

@@ -19,6 +19,9 @@
             "oidc.issuer" = "https://auth.haru02w.eu.org";
             "oidc.client.id" = "incus";
             "oidc.audience" = "https://incus.haru02w.eu.org";
+            # Scraped by VictoriaMetrics (monitoring.nix); loopback only.
+            "core.metrics_address" = "127.0.0.1:8444";
+            "core.metrics_authentication" = "false";
           };
           storage_pools = [
             {

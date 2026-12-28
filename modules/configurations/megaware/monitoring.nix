@@ -1,0 +1,94 @@
+# Metrics (VictoriaMetrics) and logs (VictoriaLogs). Their state dirs are
+# DATA/services/victoria{metrics,logs}, mounted at /var/lib/private/<name> (DynamicUser).
+{
+  den.aspects.megaware.nixos =
+    { config, ... }:
+    let
+      exporters = config.services.prometheus.exporters;
+      local = port: "127.0.0.1:${toString port}";
+      job = job_name: port: {
+        inherit job_name;
+        static_configs = [ { targets = [ (local port) ]; } ];
+      };
+    in
+    {
+      services.victoriametrics = {
+        enable = true;
+        listenAddress = local 8428;
+        retentionPeriod = "1y";
+        prometheusConfig = {
+          global.scrape_interval = "30s";
+          scrape_configs = [
+            (job "victoriametrics" 8428)
+            (job "victorialogs" 9428)
+            (job "node" exporters.node.port)
+            (job "smartctl" exporters.smartctl.port)
+            (job "postgres" exporters.postgres.port)
+            (job "nextcloud" exporters.nextcloud.port)
+            (job "authelia" 9959)
+            (job "cloudflared" 20241)
+            (
+              job "incus" 8444
+              // {
+                scheme = "https";
+                metrics_path = "/1.0/metrics";
+                # Self-signed Incus certificate, loopback only.
+                tls_config.insecure_skip_verify = true;
+              }
+            )
+          ];
+        };
+      };
+
+      services.victorialogs = {
+        enable = true;
+        listenAddress = local 9428;
+        extraOptions = [ "-retentionPeriod=90d" ];
+      };
+      services.journald.upload = {
+        enable = true;
+        settings.Upload.URL = "http://${local 9428}/insert/journald";
+      };
+      systemd.services.systemd-journal-upload = {
+        after = [ "victorialogs.service" ];
+        wants = [ "victorialogs.service" ];
+      };
+
+      services.prometheus.exporters = {
+        node = {
+          enable = true;
+          listenAddress = "127.0.0.1";
+          enabledCollectors = [ "systemd" ];
+        };
+        smartctl = {
+          enable = true;
+          listenAddress = "127.0.0.1";
+          # Not the Kingston SA400 (rpool, USB): it reports attribute 246 twice,
+          # which makes the exporter fail the whole scrape.
+          devices = map (id: "/dev/disk/by-id/${id}") [
+            "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K1SLTPHF"
+            "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K7AP4TT2"
+            "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K3RLA0P7"
+            "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K2JPLXLY"
+            "nvme-PUSKILL_SSD_128GB_AA000000000000000008"
+          ];
+        };
+        postgres = {
+          enable = true;
+          listenAddress = "127.0.0.1";
+          runAsLocalSuperUser = true;
+        };
+        nextcloud = {
+          enable = true;
+          listenAddress = "127.0.0.1";
+          url = "http://127.0.0.1:30027";
+          # Must match `occ config:app:get serverinfo token`.
+          tokenFile = config.sops.secrets.nextcloud-serverinfo-token.path;
+        };
+      };
+      sops.secrets.nextcloud-serverinfo-token = {
+        owner = "nextcloud-exporter";
+        restartUnits = [ "prometheus-nextcloud-exporter.service" ];
+      };
+    };
+}
