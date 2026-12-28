@@ -71,7 +71,13 @@
         node = {
           enable = true;
           listenAddress = "127.0.0.1";
-          enabledCollectors = [ "systemd" ];
+          # Beyond the defaults: what the "Node Exporter Full" dashboard queries.
+          enabledCollectors = [
+            "systemd"
+            "processes"
+            "interrupts"
+            "tcpstat"
+          ];
         };
         smartctl = {
           enable = true;
@@ -95,6 +101,11 @@
           enable = true;
           listenAddress = "127.0.0.1";
           runAsLocalSuperUser = true;
+          # Off by default; the PostgreSQL dashboard needs them (checkpointer: PG 17+).
+          extraFlags = [
+            "--collector.stat_checkpointer"
+            "--collector.postmaster"
+          ];
         };
         nextcloud = {
           enable = true;
@@ -102,6 +113,8 @@
           url = "http://127.0.0.1:30027";
           # Must match `occ config:app:get serverinfo token`.
           tokenFile = config.sops.secrets.nextcloud-serverinfo-token.path;
+          # Installed apps and available updates (Nextcloud dashboard).
+          extraFlags = [ "--enable-info-apps" ];
         };
       };
       sops.secrets.nextcloud-serverinfo-token = {

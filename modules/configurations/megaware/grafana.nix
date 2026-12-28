@@ -15,7 +15,13 @@
       file = secret: "$__file{${secret.path}}";
 
       # grafana.com dashboards pinned by revision; ${DS_*} inputs point to VictoriaMetrics.
-      dashboards = pkgs.runCommand "grafana-dashboards" { } ''
+      # `fix`: jq filter adapting a dashboard to this setup (job names, exporter versions).
+      replace =
+        pairs:
+        "walk(if type == \"string\" then ${
+          lib.concatMapStringsSep " | " (p: "gsub(${builtins.toJSON p.from}; ${builtins.toJSON p.to})") pairs
+        } else . end)";
+      dashboards = pkgs.runCommand "grafana-dashboards" { nativeBuildInputs = [ pkgs.jq ]; } ''
         mkdir $out
         ${lib.concatMapStrings
           (
@@ -27,7 +33,9 @@
               };
             in
             ''
-              sed -E 's/\$\{DS_[A-Z_]+\}/victoriametrics/g' ${src} > $out/${d.name}.json
+              sed -E 's/\$\{DS_[A-Z_]+\}/victoriametrics/g' ${src} | jq ${
+                lib.escapeShellArg (d.fix or ".")
+              } > $out/${d.name}.json
             ''
           )
           [
@@ -42,6 +50,22 @@
               id = 7845;
               rev = 4;
               hash = "sha256-zJD1o7oQY711mZqNUKjqKBixN88lAjXDAiWCpUEut9c=";
+              # Hard-codes the scrape job name; ours is "node" (monitoring.nix). OpenZFS 2.x
+              # dropped per-pool I/O kstats: sum the per-dataset counters instead, and drop
+              # what has no replacement (I/O time, arc_other_size).
+              fix = lib.concatStringsSep " | " [
+                (replace [
+                  {
+                    from = ''job="node-exporter"'';
+                    to = ''job="node"'';
+                  }
+                ])
+                ''walk(if type == "string" then gsub("irate\\(node_zfs_zpool_(?<op>reads|writes)(?<sel>\\{[^}]*\\})\\[5m\\]\\)"; "sum by (zpool) (irate(node_zfs_zpool_dataset_\(.op)\(.sel)[5m]))") else . end)''
+                ''
+                  def gone: (.targets // []) | any((.expr // "") | test("zpool_(rtime|wtime)"));
+                  .panels |= map(select(gone | not) | if .targets then .targets |= map(select((.expr // "") | contains("arc_other_size") | not)) else . end)
+                ''
+              ];
             }
             {
               name = "smartctl";
@@ -54,6 +78,21 @@
               id = 9628;
               rev = 8;
               hash = "sha256-UhusNAZbyt7fJV/DhFUK4FKOmnTpG0R15YO2r+nDnMc=";
+              # PostgreSQL 17+ moved checkpoint stats to pg_stat_checkpointer.
+              fix = replace [
+                {
+                  from = "pg_stat_bgwriter_buffers_checkpoint_total";
+                  to = "pg_stat_checkpointer_buffers_written_total";
+                }
+                {
+                  from = "pg_stat_bgwriter_checkpoint_sync_time_total";
+                  to = "pg_stat_checkpointer_sync_time_total";
+                }
+                {
+                  from = "pg_stat_bgwriter_checkpoint_write_time_total";
+                  to = "pg_stat_checkpointer_write_time_total";
+                }
+              ];
             }
             {
               name = "nextcloud";
@@ -72,6 +111,11 @@
               id = 19727;
               rev = 2;
               hash = "sha256-3+f11v3qfTmM6poCwjUAlQmyZNs9X0TwcCdxFTreyuQ=";
+              # Drop the log panels: they query Loki (LogQL), which VictoriaLogs does not speak.
+              fix = ''
+                def metrics: (.targets // []) | all((.expr // "") | startswith("{") | not);
+                .panels |= map(select(metrics) | if .panels then .panels |= map(select(metrics)) else . end)
+              '';
             }
             {
               name = "victoriametrics";
