@@ -5,6 +5,8 @@
     { config, ... }:
     let
       exporters = config.services.prometheus.exporters;
+      # In RAM: nothing writes to rpool.
+      textfiles = "/run/node-exporter-textfiles";
       local = port: "127.0.0.1:${toString port}";
       job = job_name: port: {
         inherit job_name;
@@ -79,7 +81,9 @@
             "processes"
             "interrupts"
             "tcpstat"
+            "textfile"
           ];
+          extraFlags = [ "--collector.textfile.directory=${textfiles}" ];
         };
         smartctl = {
           enable = true;
@@ -119,6 +123,35 @@
           extraFlags = [ "--enable-info-apps" ];
         };
       };
+      # Pool capacity and per-dataset space (with snapshots): node_exporter's ZFS
+      # collector has neither. Read by the textfile collector.
+      systemd.tmpfiles.rules = [ "d ${textfiles} 0755 root root -" ];
+      systemd.services.zfs-metrics = {
+        path = [ config.boot.zfs.package ];
+        serviceConfig.Type = "oneshot";
+        script = ''
+          {
+            zpool list -Hp -o name,size,alloc,free | while read -r pool size alloc free; do
+              echo "zfs_pool_size_bytes{pool=\"$pool\"} $size"
+              echo "zfs_pool_allocated_bytes{pool=\"$pool\"} $alloc"
+              echo "zfs_pool_free_bytes{pool=\"$pool\"} $free"
+            done
+            zfs list -Hp -t filesystem -o name,used,usedbysnapshots | while read -r dataset used snapshots; do
+              echo "zfs_dataset_used_bytes{dataset=\"$dataset\"} $used"
+              echo "zfs_dataset_snapshots_bytes{dataset=\"$dataset\"} $snapshots"
+            done
+          } > ${textfiles}/zfs.prom.tmp
+          mv ${textfiles}/zfs.prom.tmp ${textfiles}/zfs.prom
+        '';
+      };
+      systemd.timers.zfs-metrics = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnBootSec = "1m";
+          OnUnitActiveSec = "1m";
+        };
+      };
+
       sops.secrets.nextcloud-serverinfo-token = {
         owner = "nextcloud-exporter";
         restartUnits = [ "prometheus-nextcloud-exporter.service" ];
