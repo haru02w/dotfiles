@@ -1,0 +1,136 @@
+# SSO (OpenID Connect) for megaware apps, users from lldap.
+# OIDC client secrets: only the pbkdf2 digest is here; the plaintext lives in each app.
+{
+  den.aspects.megaware.nixos =
+    { config, lib, ... }:
+    let
+      inherit (config.sops) secrets;
+      inherit (config.services.lldap) settings;
+      instance = config.services.authelia.instances.main;
+      unit = "authelia-main.service";
+      domain = "haru02w.eu.org";
+      mail = "joaovictormillane@gmail.com";
+
+      # Shared by all clients; per-client settings follow the Authelia integration guides.
+      client = {
+        public = false;
+        authorization_policy = "two_factor";
+        require_pkce = true;
+        pkce_challenge_method = "S256";
+        response_types = [ "code" ];
+        access_token_signed_response_alg = "none";
+        userinfo_signed_response_alg = "none";
+      };
+    in
+    {
+      sops.secrets =
+        lib.genAttrs [
+          "authelia-jwt-secret"
+          "authelia-session-secret"
+          "authelia-storage-key"
+          "authelia-oidc-hmac"
+          "authelia-oidc-jwk"
+          "authelia-ldap-password"
+          "authelia-smtp-password"
+        ] (_: { restartUnits = [ unit ]; });
+
+      services.postgresql = {
+        ensureDatabases = [ instance.user ];
+        ensureUsers = [
+          {
+            name = instance.user;
+            ensureDBOwnership = true;
+          }
+        ];
+      };
+
+      services.authelia.instances.main = {
+        enable = true;
+        secrets = {
+          jwtSecretFile = secrets.authelia-jwt-secret.path;
+          sessionSecretFile = secrets.authelia-session-secret.path;
+          storageEncryptionKeyFile = secrets.authelia-storage-key.path;
+          oidcHmacSecretFile = secrets.authelia-oidc-hmac.path;
+          oidcIssuerPrivateKeyFile = secrets.authelia-oidc-jwk.path;
+        };
+        environmentVariables = {
+          AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE = "%d/ldap-password";
+          AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE = "%d/smtp-password";
+        };
+        settings = {
+          theme = "auto";
+          server.address = "tcp://127.0.0.1:30091/";
+          session.cookies = [
+            {
+              inherit domain;
+              authelia_url = "https://auth.${domain}";
+            }
+          ];
+          storage.postgres = {
+            address = "unix:///run/postgresql";
+            database = instance.user;
+            username = instance.user;
+          };
+          authentication_backend.ldap = {
+            implementation = "lldap";
+            address = "ldap://${settings.ldap_host}:${toString settings.ldap_port}";
+            base_dn = settings.ldap_base_dn;
+            # Member of lldap_password_manager, so password reset works.
+            user = "uid=authelia,ou=people,${settings.ldap_base_dn}";
+          };
+          access_control.default_policy = "two_factor";
+          notifier.smtp = {
+            address = "submission://smtp.gmail.com:587";
+            username = mail;
+            sender = "Authelia <${mail}>";
+          };
+          totp.issuer = domain;
+          identity_providers.oidc.clients = [
+            (
+              client
+              // {
+                client_id = "nextcloud";
+                client_name = "Nextcloud";
+                client_secret = "$pbkdf2-sha512$310000$cBFeYIWq9Mwb4d9GAIFgmA$w5osBPce1zbsdzESQ9m2slfOKXDlfMe5A3fuRpIllEg9S2C1WAHHtSVKYaKMvtOZSJUOuqjpYrP//0KiXPBYEw";
+                redirect_uris = [ "https://${config.services.nextcloud.hostName}/apps/user_oidc/code" ];
+                scopes = [
+                  "openid"
+                  "profile"
+                  "email"
+                  "groups"
+                ];
+                grant_types = [ "authorization_code" ];
+                token_endpoint_auth_method = "client_secret_post";
+              }
+            )
+            (
+              client
+              // {
+                client_id = "vaultwarden";
+                client_name = "Vaultwarden";
+                client_secret = "$pbkdf2-sha512$310000$.cOwOJTLHu/sbXBVdWFhBQ$xLhiBKW.U0qGSo8LOZcjxRpQ1mflt6BNJnj9TcFP0SYv6AnaqF9l6W3NQICywXlNtVhAw.GDDWfnQ2/qWUH98g";
+                # Vaultwarden's domain is set in its config.json, not in Nix.
+                redirect_uris = [ "https://bw.${domain}/identity/connect/oidc-signin" ];
+                scopes = [
+                  "openid"
+                  "offline_access"
+                  "profile"
+                  "email"
+                ];
+                grant_types = [
+                  "authorization_code"
+                  "refresh_token"
+                ];
+                token_endpoint_auth_method = "client_secret_basic";
+              }
+            )
+          ];
+        };
+      };
+
+      systemd.services.authelia-main.serviceConfig.LoadCredential = [
+        "ldap-password:${secrets.authelia-ldap-password.path}"
+        "smtp-password:${secrets.authelia-smtp-password.path}"
+      ];
+    };
+}
