@@ -30,10 +30,19 @@
           profiles = [
             {
               name = "default";
-              devices.root = {
-                path = "/";
-                pool = "default";
-                type = "disk";
+              devices = {
+                root = {
+                  path = "/";
+                  pool = "default";
+                  type = "disk";
+                };
+                # LAN address from the router, through the host bridge (bridge.nix).
+                eth0 = {
+                  name = "eth0";
+                  nictype = "bridged";
+                  parent = "br0";
+                  type = "nic";
+                };
               };
             }
           ];
