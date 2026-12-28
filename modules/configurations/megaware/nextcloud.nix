@@ -55,6 +55,9 @@
           ];
           forwarded_for_headers = [ "HTTP_X_FORWARDED_FOR" ];
           preview_ffmpeg_path = lib.getExe pkgs.ffmpeg;
+          # Web upload chunks must stay under Cloudflare's 100 MB request limit
+          # (default is 100 MiB, slightly over it).
+          "files.chunked_upload.max_size" = 50 * 1024 * 1024;
           # Authelia SSO; provider is set with `occ user_oidc:provider`.
           user_oidc = {
             default_token_endpoint_auth_method = "client_secret_post";
