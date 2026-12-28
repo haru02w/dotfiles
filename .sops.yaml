@@ -1,6 +1,19 @@
 keys:
   - &haru02w age1zurl5wmxpfc324hvu7tswf5z8cu4lydzsns63356czkvfxmkkpzq4fp6v0
+  # Host keys: ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
+  - &megaware age14jcue6pvjmkytr5y6rr57lqwccpgflaawh7jf08s8usdl5p3uc2ssllquh
 creation_rules:
+  # One file per host; secrets.yaml holds only the shared haru02w password.
+  - path_regex: secrets/secrets\.yaml$
+    key_groups:
+      - age:
+        - *haru02w
+        - *megaware
+  - path_regex: secrets/megaware\.yaml$
+    key_groups:
+      - age:
+        - *haru02w
+        - *megaware
   - path_regex: secrets/[^/]+\.(yaml|json|env|ini)$
     key_groups:
       - age:

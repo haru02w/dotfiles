@@ -10,16 +10,18 @@ in
 
   den.aspects.sops = {
     nixos =
-      { config, ... }:
+      { config, lib, ... }:
       {
         imports = [ inputs.sops-nix.nixosModules.sops ];
 
         sops = {
-          defaultSopsFile = secretsFile;
+          # Hosts with their own secrets/<host>.yaml override this.
+          defaultSopsFile = lib.mkDefault secretsFile;
           defaultSopsFormat = "yaml";
           age.keyFile = "${config.users.users.haru02w.home}/.config/sops/age/keys.txt";
           secrets.haru02w = {
             neededForUsers = true;
+            sopsFile = secretsFile;
           };
         };
 

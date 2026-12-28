@@ -1,13 +1,20 @@
-{ den, lib, ... }:
+{
+  den,
+  inputs,
+  lib,
+  ...
+}:
 {
   den.aspects.megaware = {
     includes = [
       den.aspects.headless
     ];
     nixos = _: {
-      # /home/haru02w is on the DATA pool, which is imported after activation;
-      # keep the age key on rpool so sops-nix can decrypt the user password.
-      sops.age.keyFile = lib.mkForce "/var/lib/sops-nix/key.txt";
+      # Decrypt with the SSH host key (recipient "megaware" in .sops.yaml), not a personal age key.
+      sops = {
+        age.keyFile = lib.mkForce null;
+        defaultSopsFile = inputs.self + "/secrets/megaware.yaml";
+      };
 
       # "haru02w ssh key" (Bitwarden) — also the sops age recipient.
       # Keeps SSH access working even if sops can't decrypt the password.
