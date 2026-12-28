@@ -1,9 +1,9 @@
 # Alerts to ntfy on home-proxy, over the tailnet (not through Cloudflare):
-#   vmalert (rules) -> Alertmanager -> ntfy topic "alerts"; ZED -> topic "zfs".
+#   vmalert (rules) -> Alertmanager -> ntfy topic "alerts"; ZED and smartd -> topic "zfs".
 # Email is for password resets only, never for alerts.
 {
   den.aspects.megaware.nixos =
-    { config, ... }:
+    { config, pkgs, ... }:
     let
       # Tailnet IP of home-proxy: kept across node renames, changes only if it re-registers.
       ntfy = "http://100.109.250.48:2586";
@@ -110,6 +110,37 @@
         ZED_NTFY_ACCESS_TOKEN = "$(cat ${token})";
         # Also report scrubs/resilvers that finished without errors.
         ZED_NOTIFY_VERBOSE = true;
+      };
+
+      # SMART self-tests: short daily at 03:00, long on the 15th at 01:00 (two weeks
+      # away from the monthly scrub). Failures and worsening attributes go to ntfy.
+      services.smartd = {
+        enable = true;
+        autodetect = false;
+        # The built-in notifiers (mail/wall/x11) are off; smartd runs the ntfy script.
+        notifications.wall.enable = false;
+        defaults.monitored =
+          let
+            notify = pkgs.writeShellScript "smartd-ntfy" ''
+              # smartd's PATH is empty: use a bash builtin to read the token.
+              ${pkgs.curl}/bin/curl -fsS -o /dev/null -H "Authorization: Bearer $(< ${token})" \
+                -H "Title: SMART: $SMARTD_DEVICESTRING" -H "Priority: high" -H "Tags: warning" \
+                -d "$SMARTD_FULLMESSAGE" ${ntfy}/zfs
+            '';
+          in
+          # The USB-attached rpool disks idle around 50 °C: warn at 55, alert at 60.
+          "-a -o on -S on -s (S/../.././03|L/../15/./01) -W 4,55,60 -m <nomailer> -M exec ${notify}";
+        # Explicit list: the USB card-reader slots would only produce errors.
+        devices = map (id: { device = "/dev/disk/by-id/${id}"; }) [
+          "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K1SLTPHF"
+          "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K7AP4TT2"
+          "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K3RLA0P7"
+          "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K2JPLXLY"
+          "ata-FUJITSU_MJA2160BH_G2_K95BT9826HSW"
+          "ata-FUJITSU_MJA2160BH_G2_K95BT9926SR8"
+          "ata-KINGSTON_SA400S37120G_50026B73800BE65D"
+          "nvme-PUSKILL_SSD_128GB_AA000000000000000008"
+        ];
       };
     };
 }
