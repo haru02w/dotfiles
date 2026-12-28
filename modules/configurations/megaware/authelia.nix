@@ -85,6 +85,15 @@
             sender = "Authelia <${mail}>";
           };
           totp.issuer = domain;
+          identity_providers.oidc.authorization_policies.incus-admins = {
+            default_policy = "deny";
+            rules = [
+              {
+                policy = "two_factor";
+                subject = "group:incus-admins";
+              }
+            ];
+          };
           identity_providers.oidc.clients = [
             (
               client
@@ -124,6 +133,30 @@
                 token_endpoint_auth_method = "client_secret_basic";
               }
             )
+            # Public client per Authelia's Incus guide; Incus checks the JWT audience.
+            {
+              client_id = "incus";
+              client_name = "Incus";
+              public = true;
+              authorization_policy = "incus-admins";
+              require_pkce = false;
+              redirect_uris = [ "https://incus.${domain}/oidc/callback" ];
+              audience = [ "https://incus.${domain}" ];
+              scopes = [
+                "openid"
+                "offline_access"
+                "email"
+                "profile"
+              ];
+              response_types = [ "code" ];
+              grant_types = [
+                "authorization_code"
+                "refresh_token"
+              ];
+              access_token_signed_response_alg = "RS256";
+              userinfo_signed_response_alg = "none";
+              token_endpoint_auth_method = "none";
+            }
           ];
         };
       };
