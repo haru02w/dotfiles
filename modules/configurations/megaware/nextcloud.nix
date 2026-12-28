@@ -7,15 +7,13 @@
       ...
     }:
     {
-      # Public traffic arrives from home-proxy over the tailnet (no Cloudflare
-      # 100 MB upload limit); the firewall opens the port on tailscale0 only.
+      # Reached only through cloudflared; TrueNAS-style 30xxx app port.
       services.nginx.virtualHosts.${config.services.nextcloud.hostName}.listen = [
         {
-          addr = "0.0.0.0";
+          addr = "127.0.0.1";
           port = 30027;
         }
       ];
-      networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 30027 ];
 
       # DATA is mounted by zfs-mount (no mount unit): skip if the pool is missing,
       # else nextcloud-setup installs a new instance on an empty rpool dir.
@@ -47,13 +45,12 @@
         };
         settings = {
           datadirectory = "/data/services/nextcloud/data";
-          # home-proxy (tailnet IP); localhost for local tools.
+          # Requests arrive from cloudflared on localhost.
           trusted_proxies = [
-            "100.109.250.48"
             "127.0.0.1"
             "::1"
           ];
-          forwarded_for_headers = [ "HTTP_X_FORWARDED_FOR" ];
+          forwarded_for_headers = [ "HTTP_CF_CONNECTING_IP" ];
           preview_ffmpeg_path = lib.getExe pkgs.ffmpeg;
           # Web upload chunks must stay under Cloudflare's 100 MB request limit
           # (default is 100 MiB, slightly over it).
