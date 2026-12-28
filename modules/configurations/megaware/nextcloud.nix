@@ -52,6 +52,12 @@
           ];
           forwarded_for_headers = [ "HTTP_CF_CONNECTING_IP" ];
           preview_ffmpeg_path = lib.getExe pkgs.ffmpeg;
+          # Authelia SSO; provider is set with `occ user_oidc:provider`.
+          user_oidc = {
+            default_token_endpoint_auth_method = "client_secret_post";
+            # Authelia's ID token lacks preferred_username, the uid mapping.
+            enrich_login_id_token_with_userinfo = true;
+          };
         };
       };
     };
