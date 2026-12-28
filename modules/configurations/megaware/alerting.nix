@@ -25,6 +25,8 @@
           "datasource.url" = "http://127.0.0.1:8428";
           "notifier.url" = [ "http://127.0.0.1:9093" ];
           "httpListenAddr" = "127.0.0.1:8880";
+          # Store alert state as ALERTS series (alert history on the home dashboard).
+          "remoteWrite.url" = "http://127.0.0.1:8428";
         };
         rules.groups = [
           {
