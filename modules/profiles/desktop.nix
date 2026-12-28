@@ -31,8 +31,6 @@
         services = {
           power-profiles-daemon.enable = true;
           upower.enable = true;
-          # extract this later
-          tailscale.enable = true;
         };
 
         i18n.inputMethod = {

@@ -15,6 +15,7 @@
       den.aspects.nixvim
       den.aspects.tmux
       den.aspects.rbw
+      den.aspects.tailscale
     ];
 
     nixos = _: { };
