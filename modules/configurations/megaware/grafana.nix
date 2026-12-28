@@ -21,8 +21,30 @@
         "walk(if type == \"string\" then ${
           lib.concatMapStringsSep " | " (p: "gsub(${builtins.toJSON p.from}; ${builtins.toJSON p.to})") pairs
         } else . end)";
+      # Drop whole rows (with the panels under them) or single panels, by title.
+      dropRows =
+        titles:
+        ''.panels |= (reduce .[] as $p ({keep: true, out: []}; (if $p.type == "row" then .keep = (${builtins.toJSON titles} | index($p.title) | not) else . end) | if .keep then .out += [$p] else . end) | .out)'';
+      dropPanels =
+        titles: ''.panels |= map(select(.title as $t | ${builtins.toJSON titles} | index($t) | not))'';
+
+      # Dashboards written in Nix (_dashboards/). megaware is the Grafana home page.
+      own =
+        let
+          d = import ./_dashboards/lib.nix { inherit lib; };
+        in
+        {
+          megaware = import ./_dashboards/home.nix { inherit lib d; };
+          immich = import ./_dashboards/immich.nix { inherit lib d; };
+          logs = import ./_dashboards/logs.nix { inherit lib d; };
+        };
+
+      # Top level: the General folder. Details/: the drill-down dashboards.
       dashboards = pkgs.runCommand "grafana-dashboards" { nativeBuildInputs = [ pkgs.jq ]; } ''
-        mkdir $out
+        mkdir -p $out/Details
+        ${lib.concatMapAttrsStringSep "\n" (
+          name: v: "cp ${pkgs.writeText "${name}.json" (builtins.toJSON v)} $out/${name}.json"
+        ) own}
         ${lib.concatMapStrings
           (
             d:
@@ -35,7 +57,7 @@
             ''
               sed -E 's/\$\{DS_[A-Z_]+\}/victoriametrics/g' ${src} | jq ${
                 lib.escapeShellArg (d.fix or ".")
-              } > $out/${d.name}.json
+              } > $out/${d.folder or "Details"}/${d.name}.json
             ''
           )
           [
@@ -44,6 +66,19 @@
               id = 1860;
               rev = 46;
               hash = "sha256-5Y3cXcU11MkB+U2pZIvD49Wue2946Y4YW86LKJlhzqM=";
+              # The home dashboard has CPU, memory and I/O over time; keep the drill-down rows.
+              fix = dropRows [
+                "Basic CPU / Mem / Net / Disk"
+                "CPU / Memory / Net / Disk"
+                "Memory Details"
+                "Processes"
+                "CPU & Scheduler"
+                "Hardware & Time"
+                "Systemd"
+                "Network Sockstat"
+                "Network Netstat"
+                "Node Exporter"
+              ];
             }
             {
               name = "zfs";
@@ -82,7 +117,9 @@
               # Built for Kubernetes: its $namespace -> $release -> $instance chain reads
               # labels we do not have. Pick $instance from pg_up directly and drop the
               # release filter. PostgreSQL 17+ also moved checkpoint stats to pg_stat_checkpointer.
+              # The Settings row only prints postgresql.conf values.
               fix = lib.concatStringsSep " | " [
+                (dropRows [ "Settings" ])
                 ''
                   .templating.list |= map(select(.name != "namespace" and .name != "release")
                     | if .name == "instance" then .query = "label_values(pg_up, instance)" | .definition = .query | .regex = "" else . end)
@@ -116,6 +153,16 @@
               id = 20716;
               rev = 2;
               hash = "sha256-GDb84yQI/K8GeE2sjWCFPWox0q2eExmLbpU0pmUsGPU=";
+              folder = ".";
+              # One instance: drop the cross-instance row. Disk space is on the home
+              # dashboard; scrape errors raise the TargetDown alert.
+              fix = lib.concatStringsSep " | " [
+                (dropRows [ "Environment Information" ])
+                (dropPanels [
+                  "Disk Space Left"
+                  "Exporter Scrape Errors"
+                ])
+              ];
             }
             {
               name = "cloudflared";
@@ -203,6 +250,7 @@
             admin_password = file secrets.grafana-admin-password;
             secret_key = file secrets.grafana-secret-key;
           };
+          dashboards.default_home_dashboard_path = "${dashboards}/megaware.json";
           auth.oauth_auto_login = true;
           "auth.generic_oauth" = {
             enabled = true;
@@ -244,7 +292,10 @@
           dashboards.settings.providers = [
             {
               name = "megaware";
-              options.path = dashboards;
+              options = {
+                path = dashboards;
+                foldersFromFilesStructure = true;
+              };
             }
           ];
         };

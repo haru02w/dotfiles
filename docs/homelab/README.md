@@ -43,6 +43,9 @@ Cloudflare tunnel origins are HTTP (exception: Incus, TLS only). Only `photos` b
   ZED and smartd also post to ntfy `zfs`. Email only for password resets.
 - **Snapshots**: sanoid (`snapshots.nix`) DATA: 24h/14d/8w/12m/3y; rpool system: 7d/4w/3m. Excludes victoria*, immich-ml-cache, DATA/incus.
 - **SMART**: smartd short daily 03:00, long 15th 01:00 (scrub runs monthly on the 1st).
+- **Grafana**: home page = `megaware` dashboard (health, capacity, errors). General: megaware, Immich, Nextcloud, Logs.
+  Details folder: grafana.com dashboards, trimmed with jq in `grafana.nix`. Own dashboards in `_dashboards/` (Nix).
+  Pool/dataset capacity comes from the `zfs-metrics` timer (textfile collector, `/run`). Ad-hoc log queries: Explore → VictoriaLogs.
 - **Tailscale**: aspect on all headless hosts; megaware advertises 192.168.0.0/24 + exit node.
 - **Immich**: model ViT-B-32-SigLIP2-256 (multilingual PT/EN); ML one thread per model, MemoryMax 6G, TTL 120s.
   First search after idle ~6s (accepted), warm ~0.35s. Nextcloud photos imported per user and deleted from Nextcloud.
