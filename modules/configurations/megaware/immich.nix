@@ -68,11 +68,11 @@
         # DATA is mounted by zfs-mount (no mount unit): skip if the pool is missing.
         immich-server.unitConfig.ConditionPathIsMountPoint = mediaLocation;
         # Keep ML from competing with the other services.
+        # No MemoryMax: face, SigLIP2 and OCR models together passed 6G in big backlogs,
+        # and the OOM kills failed every running job. Spikes go to swap instead.
         immich-machine-learning.serviceConfig = {
           CPUWeight = 20;
           IOWeight = 20;
-          # Face, SigLIP2 (~3G, every multilingual model) and OCR models together during big backlogs.
-          MemoryMax = "6G";
         };
       };
     };

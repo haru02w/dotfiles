@@ -9,7 +9,7 @@ Config lives in this repo (den framework); this file records decisions and open 
   - rpool: 3-way ZFS mirror (2x Fujitsu 160G + Kingston 120G, all USB), boot only. Must stay idle.
   - DATA: 4x4TB raidz1 (`/data`). All service state lives here.
   - Puskill NVMe: p1 32G swap (prio 1, below zram), p2 L2ARC for DATA (`nvme.nix`).
-  - ZFS ARC capped at 4G; `l2arc_noprefetch=0` (`zfs.nix`).
+  - ZFS ARC and Immich ML have no memory cap (user decision): spikes go to swap. `l2arc_noprefetch=0` (`zfs.nix`).
 - **home-proxy**: Oracle Always Free E2.1.Micro VPS, NixOS 26.11, IP 157.151.28.217.
   - Deploy from megaware: `nixos-rebuild switch --flake .#home-proxy --target-host root@157.151.28.217`.
   - OCI managed with OpenTofu: canonical clone + state on megaware `~/infrastructure` (zephyrus copy is stale).
@@ -47,7 +47,7 @@ Cloudflare tunnel origins are HTTP (exception: Incus, TLS only). Only `photos` b
   Details folder: grafana.com dashboards, trimmed with jq in `grafana.nix`. Own dashboards in `_dashboards/` (Nix).
   Pool/dataset capacity comes from the `zfs-metrics` timer (textfile collector, `/run`). Ad-hoc log queries: Explore → VictoriaLogs.
 - **Tailscale**: aspect on all headless hosts; megaware advertises 192.168.0.0/24 + exit node.
-- **Immich**: model ViT-B-32-SigLIP2-256 (multilingual PT/EN); ML one thread per model, MemoryMax 6G, TTL 120s.
+- **Immich**: model ViT-B-32-SigLIP2-256 (multilingual PT/EN); ML one thread per model, no MemoryMax, TTL 120s.
   First search after idle ~6s (accepted), warm ~0.35s. Nextcloud photos imported per user and deleted from Nextcloud.
 
 ## Open work
@@ -57,5 +57,5 @@ Cloudflare tunnel origins are HTTP (exception: Incus, TLS only). Only `photos` b
 2. Move `photos` back behind the Cloudflare tunnel once Immich v4 (resumable uploads, PR immich-app/immich#22385)
    is in nixpkgs and the mobile app uses it; then drop `home-proxy/megaware-ingress.nix` and Immich's tailnet listen.
 3. Optional: sanoid yearly 3 -> 10 (decade milestones), not decided.
-4. Fujitsu K95BT9826HSW (rpool) has 4 offline-uncorrectable sectors: watch alerts, plan replacement.
+4. Fujitsu K95BT9826HSW (rpool): historical Offline_Uncorrectable=4, 0 pending, 0 reallocated. smartd reports only growth (`-C 197+ -U 198+`).
 5. Verify sanoid pruning after 24h; Uptime Kuma admin password in `secrets/home-proxy.yaml`.
