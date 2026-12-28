@@ -34,6 +34,8 @@
       # Time series rewrite their files constantly: snapshots would only grow.
       "DATA/services/victoriametrics".autosnap = false;
       "DATA/services/victorialogs".autosnap = false;
+      # Downloaded ML models (immich.nix): re-downloadable, large.
+      "DATA/services/immich-ml-cache".autosnap = false;
       "DATA/users" = {
         use_template = [ "data" ];
         recursive = true;
