@@ -55,9 +55,10 @@
               # what has no replacement (I/O time, arc_other_size).
               fix = lib.concatStringsSep " | " [
                 (replace [
+                  # Both job="…" in panels and job=~"…" in the $node variable.
                   {
-                    from = ''job="node-exporter"'';
-                    to = ''job="node"'';
+                    from = ''"node-exporter"'';
+                    to = ''"node"'';
                   }
                 ])
                 ''walk(if type == "string" then gsub("irate\\(node_zfs_zpool_(?<op>reads|writes)(?<sel>\\{[^}]*\\})\\[5m\\]\\)"; "sum by (zpool) (irate(node_zfs_zpool_dataset_\(.op)\(.sel)[5m]))") else . end)''
@@ -78,20 +79,36 @@
               id = 9628;
               rev = 8;
               hash = "sha256-UhusNAZbyt7fJV/DhFUK4FKOmnTpG0R15YO2r+nDnMc=";
-              # PostgreSQL 17+ moved checkpoint stats to pg_stat_checkpointer.
-              fix = replace [
-                {
-                  from = "pg_stat_bgwriter_buffers_checkpoint_total";
-                  to = "pg_stat_checkpointer_buffers_written_total";
-                }
-                {
-                  from = "pg_stat_bgwriter_checkpoint_sync_time_total";
-                  to = "pg_stat_checkpointer_sync_time_total";
-                }
-                {
-                  from = "pg_stat_bgwriter_checkpoint_write_time_total";
-                  to = "pg_stat_checkpointer_write_time_total";
-                }
+              # Built for Kubernetes: its $namespace -> $release -> $instance chain reads
+              # labels we do not have. Pick $instance from pg_up directly and drop the
+              # release filter. PostgreSQL 17+ also moved checkpoint stats to pg_stat_checkpointer.
+              fix = lib.concatStringsSep " | " [
+                ''
+                  .templating.list |= map(select(.name != "namespace" and .name != "release")
+                    | if .name == "instance" then .query = "label_values(pg_up, instance)" | .definition = .query | .regex = "" else . end)
+                ''
+                (replace [
+                  {
+                    from = ''release="\$release",\s*'';
+                    to = "";
+                  }
+                  {
+                    from = '',\s*release="\$release"'';
+                    to = "";
+                  }
+                  {
+                    from = "pg_stat_bgwriter_buffers_checkpoint_total";
+                    to = "pg_stat_checkpointer_buffers_written_total";
+                  }
+                  {
+                    from = "pg_stat_bgwriter_checkpoint_sync_time_total";
+                    to = "pg_stat_checkpointer_sync_time_total";
+                  }
+                  {
+                    from = "pg_stat_bgwriter_checkpoint_write_time_total";
+                    to = "pg_stat_checkpointer_write_time_total";
+                  }
+                ])
               ];
             }
             {
@@ -122,6 +139,21 @@
               id = 10229;
               rev = 65;
               hash = "sha256-l5kyg/uobHQiEWoDnqaCVsd/ofjFEGKkOUQgL5iB15A=";
+              # The nixpkgs build reports version="1.159.0", without the "victoria-metrics-"
+              # prefix, git-describe form and short_version label the dashboard selects on.
+              fix = lib.concatStringsSep " | " [
+                (replace [
+                  {
+                    from = ''version=~"victoria-metrics-\.\*"'';
+                    to = ''job="victoriametrics"'';
+                  }
+                  {
+                    from = "short_version";
+                    to = "version";
+                  }
+                ])
+                ''.templating.list |= map(if .name == "version" then .regex = "" else . end)''
+              ];
             }
           ]
         }
