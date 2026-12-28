@@ -131,7 +131,9 @@
             '';
           in
           # The USB-attached rpool disks idle around 50 °C: warn at 55, alert at 60.
-          "-a -o on -S on -s (S/../.././03|L/../15/./01) -W 4,55,60 -m <nomailer> -M exec ${notify}";
+          # -C/-U 197+/198+: report pending/uncorrectable sectors only when the count grows
+          # (a Fujitsu keeps a historical 4 that never goes down).
+          "-a -o on -S on -s (S/../.././03|L/../15/./01) -W 4,55,60 -C 197+ -U 198+ -m <nomailer> -M exec ${notify}";
         # Explicit list: the USB card-reader slots would only produce errors.
         devices = map (id: { device = "/dev/disk/by-id/${id}"; }) [
           "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K1SLTPHF"
