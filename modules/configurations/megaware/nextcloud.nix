@@ -60,6 +60,11 @@
           # Web upload chunks must stay under Cloudflare's 100 MB request limit
           # (default is 100 MiB, slightly over it).
           "files.chunked_upload.max_size" = 50 * 1024 * 1024;
+          # Authelia only: no password form (also not via /login?direct=1) and no
+          # passwords for WebDAV/apps, only app tokens from an Authelia login.
+          hide_login_form = true;
+          token_auth_enforced = true;
+          lost_password_link = "disabled";
           # Authelia SSO; provider is set with `occ user_oidc:provider`.
           user_oidc = {
             default_token_endpoint_auth_method = "client_secret_post";

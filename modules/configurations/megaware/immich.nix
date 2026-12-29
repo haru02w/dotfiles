@@ -1,6 +1,5 @@
 # Photos and videos. Media on DATA/services/immich, database in the shared PostgreSQL
 # (the module adds VectorChord), login through Authelia.
-# Break-glass: /auth/login?autoLaunch=0 with admin haru02w, password in sops.
 # ML model cache /var/cache/immich is dataset DATA/services/immich-ml-cache (L2ARC-backed):
 # on rpool's USB disks the 1.1 GB text model took ~60 s to load, so every search after
 # the idle unload took a minute. Its job queue (/var/lib/redis-immich) is dataset
@@ -33,7 +32,8 @@
         settings = {
           server.externalDomain = "https://${domain}";
           newVersionCheck.enabled = false;
-          passwordLogin.enabled = true;
+          # Authelia only.
+          passwordLogin.enabled = false;
           oauth = {
             enabled = true;
             issuerUrl = "https://auth.haru02w.eu.org";
