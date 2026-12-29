@@ -33,6 +33,7 @@ Cloudflare tunnel origins are HTTP (exception: Incus, TLS only). Only `photos` b
 
 ## Key decisions
 
+- **Login**: every megaware service is Authelia-only (no local or admin logins; break-glass = fix Authelia, roll back a ZFS snapshot or NixOS generation). Exceptions: lldap (Authelia's user store) and home-proxy services (must work when megaware is down).
 - **Secrets**: per host. `secrets/secrets.yaml` = only haru02w password; `secrets/<host>.yaml`.
   Recipients: personal age key + host SSH key. Personal key = ssh-to-age of Bitwarden "haru02w ssh key".
   Edit megaware secrets as root: `SOPS_AGE_KEY=$(ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key) sops ...`.
