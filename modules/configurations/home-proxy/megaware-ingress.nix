@@ -8,12 +8,11 @@
     enableACME = true;
     forceSSL = true;
     locations."/" = {
-      proxyPass = "http://$megaware";
+      # megaware.tail1edc7.ts.net. An IP, not the name: nginx resolves names at start,
+      # and fails (taking down every vhost) if tailscale is not up yet.
+      proxyPass = "http://100.92.176.64:30283";
       proxyWebsockets = true;
       extraConfig = ''
-        # Via a variable, nginx resolves at request time, so it starts before MagicDNS is up.
-        resolver 100.100.100.100;
-        set $megaware megaware.tail1edc7.ts.net:30283;
         client_max_body_size 0;
         # Stream uploads and downloads instead of buffering them on this 1 GB VM.
         proxy_request_buffering off;

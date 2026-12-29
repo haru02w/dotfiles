@@ -81,7 +81,10 @@
               useNetworkd = true;
               useHostResolvConf = lib.mkForce false;
               interfaces.eth0.useDHCP = true;
-              firewall.allowedTCPPorts = [ 22 ];
+              firewall.allowedTCPPorts = [
+                22
+                80
+              ];
             };
             services.resolved.enable = true;
             # Persistent (DATA); the host uploads it to VictoriaLogs (journal-upload-forgejo).
@@ -103,6 +106,16 @@
                 Type = "oneshot";
                 Restart = "on-failure";
                 RestartSec = 60;
+              };
+            };
+
+            # http://forgejo (short name, LAN or tailnet) -> the HTTPS name. No CA signs
+            # certificates for a bare "forgejo", so https://forgejo cannot work.
+            services.nginx = {
+              enable = true;
+              virtualHosts.redirect = {
+                default = true;
+                locations."/".return = "301 https://${tailnetName}$request_uri";
               };
             };
 
