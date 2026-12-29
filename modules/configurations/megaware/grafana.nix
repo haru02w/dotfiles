@@ -76,8 +76,10 @@
             groups_attribute_path = "groups";
             name_attribute_path = "name";
             use_pkce = true;
-            # Authelia only lets grafana-admins log in (policy in authelia.nix).
-            role_attribute_path = "contains(groups[*], 'grafana-admins') && 'GrafanaAdmin' || 'Viewer'";
+            # Authelia only lets grafana-admins log in (policy in authelia.nix). No
+            # fallback role: the ID token has no groups, and a fallback there would
+            # stop Grafana from reading the groups from userinfo.
+            role_attribute_path = "contains(groups[*], 'grafana-admins') && 'GrafanaAdmin'";
             allow_assign_grafana_admin = true;
           };
         };
