@@ -26,7 +26,6 @@ Config lives in this repo (den framework); this file records decisions and open 
 | Grafana | 30300 | grafana (tunnel) | dataDir on DATA; dashboards pinned + jq fixes in `grafana.nix` |
 | Incus (LTS) | 30443 (TLS) | incus (tunnel, HTTPS+NoTLSVerify) | pool DATA/incus, LAN bridge br0, OIDC gated to lldap group incus-admins |
 | Immich 3.4 | 30283 | photos (home-proxy, DNS only) | see Immich section |
-| Forgejo 15 LTS | NixOS container `forgejo` on br0 (router DHCP) + own tailnet node | LAN and tailnet only: https://forgejo.tail1edc7.ts.net (tailscale serve), SSH git@forgejo:22 | all lldap users via Authelia, sign-in required; data on host (DATA, shared PostgreSQL); Actions runner on host podman |
 | VictoriaMetrics/Logs | 8428/9428 | no | metrics 1y, logs 90d |
 | Postgres 18 | socket | no | shared by all services, VectorChord for Immich |
 
