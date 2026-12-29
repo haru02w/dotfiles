@@ -20,7 +20,7 @@ Config lives in this repo (den framework); this file records decisions and open 
 | Service | Port (127.0.0.1) | Public | Notes |
 |---|---|---|---|
 | Vaultwarden | 30032 | bw (tunnel) | config.json overrides env (argon2 admin token, ip_header) |
-| Nextcloud 35 | 30027 | cloud (tunnel) | Nextcloud Office = Collabora (`collabora.nix`, 30980, served under cloud/browser,/hosting,/cool); web chunk size 50 MiB (Cloudflare 100 MB limit); store apps re-added by user |
+| Nextcloud 35 | 30027 | cloud (tunnel) | Nextcloud Office = Collabora (`collabora.nix`, 30980, served under cloud/browser,/hosting,/cool; Microsoft fonts via richdocuments font list); web chunk size 50 MiB (Cloudflare 100 MB limit); store apps re-added by user |
 | Authelia | 30091 | auth (tunnel) | OIDC for Nextcloud, Vaultwarden, Immich, Grafana, Incus; users in lldap |
 | lldap | 30389/30170 | no | UI via `ssh -L 30170:localhost:30170 megaware` |
 | Grafana | 30300 | grafana (tunnel) | dataDir on DATA; dashboards pinned + jq fixes in `grafana.nix` |
