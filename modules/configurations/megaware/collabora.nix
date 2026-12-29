@@ -48,10 +48,19 @@
         requires = [ "nextcloud-setup.service" ];
         serviceConfig.Type = "oneshot";
         script = ''
-          dir=${config.services.nextcloud.settings.datadirectory}/appdata_$(${occ} config:system:get instanceid)/richdocuments/fonts
-          install -d -o nextcloud -g nextcloud "$dir"
+          app=${config.services.nextcloud.settings.datadirectory}/appdata_$(${occ} config:system:get instanceid)/richdocuments
+          install -d -o nextcloud -g nextcloud "$app/fonts" "$app/font-overviews"
           find ${pkgs.corefonts} ${pkgs.vista-fonts} -iname '*.tt[fc]' \
-            -exec install -m 0640 -o nextcloud -g nextcloud -t "$dir" {} +
+            -exec install -m 0640 -o nextcloud -g nextcloud -t "$app/fonts" {} +
+          # The font picker shows a preview image per font; the app makes it only on
+          # upload. Same image as its generateFontOverview(): 250x30, "Lorem ipsum".
+          for f in "$app"/fonts/*; do
+            png="$app/font-overviews/$(basename "$f").png"
+            [ -e "$png" ] && continue
+            ${pkgs.imagemagick}/bin/magick -size 250x30 xc:white -density 96 -font "$f" \
+              -pointsize 20 -fill black -annotate +0+22 'Lorem ipsum' "$png"
+            chown nextcloud:nextcloud "$png"
+          done
           ${occ} files:scan-app-data richdocuments
         '';
       };
