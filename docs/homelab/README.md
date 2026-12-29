@@ -43,7 +43,8 @@ Cloudflare tunnel origins are HTTP (exception: Incus, TLS only). Only `photos` b
   journald volatile (logs go to VictoriaLogs); nginx access log via syslog. Exceptions: tailscale state, Nix store on deploys.
 - **Alerts**: vmalert -> Alertmanager -> ntfy (home-proxy, tailnet IP 100.109.250.48), topics alerts/zfs/uptime.
   ZED and smartd also post to ntfy `zfs`. Email only for password resets.
-- **Snapshots**: sanoid (`snapshots.nix`) DATA: 24h/14d/8w/12m/3y; rpool system: 7d/4w/3m. Excludes victoria*, immich-ml-cache, collabora, DATA/incus.
+  Update reminder: first Saturday of each month at 09:00 on topic `alerts` (`update-reminder` timer); update with `nix flake update`, deploy both hosts.
+- **Snapshots**: sanoid (`snapshots.nix`) DATA: 24h/14d/8w/12m/3y (3 yearly: decided 2026-12-29); rpool system: 7d/4w/3m. Excludes victoria*, immich-ml-cache, collabora, DATA/incus.
   Deleted data stays until the oldest snapshot holding it expires (the yearly one: 3 years). To free space now, destroy those snapshots.
 - **SMART**: smartd short daily 03:00, long 15th 01:00 (scrub runs monthly on the 1st).
 - **Grafana**: home page = `megaware` dashboard (health, capacity, errors). General: megaware, Immich, Nextcloud, Logs.
@@ -61,7 +62,6 @@ Cloudflare tunnel origins are HTTP (exception: Incus, TLS only). Only `photos` b
 1. **Backups** (user TODO): none exist. Include Nextcloud, Vaultwarden, Postgres, Immich; offline copy of the personal age key.
 2. Move `photos` back behind the Cloudflare tunnel once Immich v4 (resumable uploads, PR immich-app/immich#22385)
    is in nixpkgs and the mobile app uses it; then drop `home-proxy/megaware-ingress.nix` and Immich's tailnet listen.
-3. Optional: sanoid yearly 3 -> 10 (decade milestones), not decided.
 4. rpool lost its third disk (Fujitsu HSW, detached 2026-12-28): add a replacement as sys0 in `disko.nix` to get back to 3 copies.
 5. Verify sanoid pruning after 24h; Uptime Kuma admin password in `secrets/home-proxy.yaml`.
 6. **UPS** (needs a new cable): APC Back-UPS 1200VA (Brazilian BZ series) shows up as an FTDI USB-serial device
