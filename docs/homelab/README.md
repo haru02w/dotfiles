@@ -44,7 +44,7 @@ Cloudflare tunnel origins are HTTP (exception: Incus, TLS only). Only `photos` b
 - **Snapshots**: sanoid (`snapshots.nix`) DATA: 24h/14d/8w/12m/3y; rpool system: 7d/4w/3m. Excludes victoria*, immich-ml-cache, DATA/incus.
 - **SMART**: smartd short daily 03:00, long 15th 01:00 (scrub runs monthly on the 1st).
 - **Grafana**: home page = `megaware` dashboard (health, capacity, errors). General: megaware, Immich, Nextcloud, Logs.
-  Details folder: grafana.com dashboards, trimmed with jq in `grafana.nix`. Own dashboards in `_dashboards/` (Nix).
+  Dashboards are JSON files in `megaware/dashboards/` (edit in Grafana, export, replace the file). Login only via Authelia (no local admin).
   Pool/dataset capacity comes from the `zfs-metrics` timer (textfile collector, `/run`). Ad-hoc log queries: Explore → VictoriaLogs.
 - **Tailscale**: aspect on all headless hosts; megaware advertises 192.168.0.0/24 + exit node.
 - **Immich**: model ViT-B-32-SigLIP2-256 (multilingual PT/EN); ML one thread per model, no MemoryMax, TTL 120s.
