@@ -102,6 +102,24 @@
           ];
         };
       };
+      # Monthly reminder to update the system (first Saturday, 09:00).
+      systemd.services.update-reminder = {
+        serviceConfig.Type = "oneshot";
+        script = ''
+          ${pkgs.curl}/bin/curl -fsS -o /dev/null -H "Authorization: Bearer $(< ${token})" \
+            -H "Title: Monthly update: megaware" -H "Tags: package" \
+            -d "Time to update: cd ~/dotfiles && nix flake update, then deploy megaware and home-proxy." \
+            ${ntfy}/alerts
+        '';
+      };
+      systemd.timers.update-reminder = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "Sat *-*-01..07 09:00";
+          Persistent = true;
+        };
+      };
+
       # Alertmanager is a DynamicUser: hand it the token as a systemd credential.
       systemd.services.alertmanager.serviceConfig.LoadCredential = [ "ntfy-token:${token}" ];
 
