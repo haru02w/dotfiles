@@ -36,6 +36,8 @@
       "DATA/services/victorialogs".autosnap = false;
       # Downloaded ML models (immich.nix): re-downloadable, large.
       "DATA/services/immich-ml-cache".autosnap = false;
+      # Collabora per-document scratch (collabora.nix).
+      "DATA/services/collabora".autosnap = false;
       "DATA/users" = {
         use_template = [ "data" ];
         recursive = true;
