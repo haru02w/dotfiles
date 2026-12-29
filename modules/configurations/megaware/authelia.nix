@@ -213,11 +213,13 @@
       };
 
       # The startup check fails when lldap is not listening yet.
-      systemd.services.authelia-main.after = [ "lldap.service" ];
-      systemd.services.authelia-main.wants = [ "lldap.service" ];
-      systemd.services.authelia-main.serviceConfig.LoadCredential = [
-        "ldap-password:${secrets.authelia-ldap-password.path}"
-        "smtp-password:${secrets.authelia-smtp-password.path}"
-      ];
+      systemd.services.authelia-main = {
+        after = [ "lldap.service" ];
+        wants = [ "lldap.service" ];
+        serviceConfig.LoadCredential = [
+          "ldap-password:${secrets.authelia-ldap-password.path}"
+          "smtp-password:${secrets.authelia-smtp-password.path}"
+        ];
+      };
     };
 }
