@@ -16,6 +16,9 @@ and open work. For ports, settings and schedules, read the modules.
 - **Nextcloud**: apps come from the app store (not Nix); the OIDC provider and Office `wopi_url` are set with `occ`.
 - **Uptime Kuma**: monitors and its admin user live in its database on home-proxy.
 - **lldap**: users and groups live in its database (UI: `ssh -L 30170:localhost:30170 megaware`).
+- **Claude Remote Control** (`claude-rc` user service): `~/workspace` was trusted by hand once (run `claude`
+  there). Claude never saves trust for `$HOME`, so the service cannot start there. On a reinstall, trust
+  `~/workspace` again before the service can start.
 - **Grafana API**: service-account token `grafana-api-token` in `secrets/megaware.yaml`
   (account claude-automation, Admin, no expiry). Grafana has no other non-Authelia access.
 
@@ -35,6 +38,8 @@ and open work. For ports, settings and schedules, read the modules.
   To update: `nix flake update`, then deploy megaware and home-proxy.
 - **Snapshots**: 3 yearly (decided 2026-12-29). Deleted data stays until the oldest snapshot holding it
   expires (yearly: 3 years). To free space now, destroy those snapshots. Snapshots are no backup.
+- **Remote Control** runs with `--dangerously-skip-permissions` (user decision): any session from the
+  Claude account can run commands as haru02w, including passwordless `sudo`.
 - **Immich search**: the first search after the model unloads takes ~6 s (accepted); warm ~0.35 s.
 - **Tried and dropped** (do not retry without a new reason): Forgejo (removed 2026-12-28, user decision);
   Microsoft fonts in Nextcloud Office (system fonts do not reach Collabora's jails, the font-list route
