@@ -184,6 +184,23 @@
                 token_endpoint_auth_method = "client_secret_basic";
               }
             )
+            (
+              client
+              // {
+                client_id = "forgejo";
+                client_name = "Forgejo";
+                client_secret = "$pbkdf2-sha512$310000$a51aB7HseH8zdUjLxJWZCA$CbmoKXXxeI8EqvR6WFIvJyCXdkYm5n9pR9ifdEbVqmYfYcu9Wjxrz65Yzy/Qrkyp7kg1/m9nlCBel0hx23akFg";
+                redirect_uris = [ "https://git.${domain}/user/oauth2/authelia/callback" ];
+                scopes = [
+                  "openid"
+                  "profile"
+                  "email"
+                  "groups"
+                ];
+                grant_types = [ "authorization_code" ];
+                token_endpoint_auth_method = "client_secret_basic";
+              }
+            )
             # Public client per Authelia's Incus guide; Incus checks the JWT audience.
             {
               client_id = "incus";
