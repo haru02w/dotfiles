@@ -96,8 +96,7 @@
             "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K7AP4TT2"
             "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K3RLA0P7"
             "ata-WDC_WD40PURZ-85TTDY0_WD-WCC7K2JPLXLY"
-            # rpool (3-way mirror with the Kingston)
-            "ata-FUJITSU_MJA2160BH_G2_K95BT9826HSW"
+            # rpool (mirror with the Kingston)
             "ata-FUJITSU_MJA2160BH_G2_K95BT9926SR8"
             # DATA L2ARC + swap (nvme.nix).
             "nvme-PUSKILL_SSD_128GB_AA000000000000000008"

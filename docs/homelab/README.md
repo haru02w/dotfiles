@@ -6,7 +6,7 @@ Config lives in this repo (den framework); this file records decisions and open 
 ## Hosts
 
 - **megaware** (home server, control center): NixOS 26.11 stable + LTS kernel (`stable-channel` aspect).
-  - rpool: 3-way ZFS mirror (2x Fujitsu 160G + Kingston 120G, all USB), boot only. Must stay idle.
+  - rpool: 2-way ZFS mirror (Fujitsu SR8 160G + Kingston 120G, USB), boot only. Must stay idle. Fujitsu HSW detached 2026-12-28 (USB dropouts).
   - DATA: 4x4TB raidz1 (`/data`). All service state lives here.
   - Puskill NVMe: p1 32G swap (prio 1, below zram), p2 L2ARC for DATA (`nvme.nix`).
   - ZFS ARC and Immich ML have no memory cap (user decision): spikes go to swap. `l2arc_noprefetch=0` (`zfs.nix`).
@@ -58,5 +58,5 @@ Cloudflare tunnel origins are HTTP (exception: Incus, TLS only). Only `photos` b
 2. Move `photos` back behind the Cloudflare tunnel once Immich v4 (resumable uploads, PR immich-app/immich#22385)
    is in nixpkgs and the mobile app uses it; then drop `home-proxy/megaware-ingress.nix` and Immich's tailnet listen.
 3. Optional: sanoid yearly 3 -> 10 (decade milestones), not decided.
-4. Fujitsu K95BT9826HSW (rpool): historical Offline_Uncorrectable=4, 0 pending, 0 reallocated. smartd reports only growth (`-C 197+ -U 198+`).
+4. rpool lost its third disk (Fujitsu HSW, detached 2026-12-28): add a replacement as sys0 in `disko.nix` to get back to 3 copies.
 5. Verify sanoid pruning after 24h; Uptime Kuma admin password in `secrets/home-proxy.yaml`.

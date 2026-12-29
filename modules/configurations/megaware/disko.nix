@@ -1,14 +1,11 @@
 { inputs, lib, ... }:
 let
-  # 3-way mirror. All SATA ports are taken by the DATA HDDs, so these sit on
-  # SATA->USB adapters; the BIOS (ASUS P8H61, no NVMe boot) can boot any of
+  # 2-way mirror. sys0 (Fujitsu K95BT9826HSW, /boot) was detached on 2026-12-28
+  # after USB dropouts; sys1/sys2 keep their names so their partition labels match.
+  # All SATA ports are taken by the DATA HDDs, so these sit on SATA->USB adapters; the BIOS (ASUS P8H61, no NVMe boot) can boot any of
   # them. Referenced by ata- id (the USB ids repeat across cheap adapters) so
   # they stay stable if moved to SATA.
   disks = {
-    sys0 = {
-      device = "/dev/disk/by-id/ata-FUJITSU_MJA2160BH_G2_K95BT9826HSW";
-      boot = "/boot";
-    };
     sys1 = {
       device = "/dev/disk/by-id/ata-FUJITSU_MJA2160BH_G2_K95BT9926SR8";
       boot = "/boot-1";
