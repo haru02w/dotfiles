@@ -27,7 +27,6 @@
         gtk.enable = false;
         kde.enable = false;
       };
-      # Let the system fontconfig see fonts from the Nix profile.
       fonts.fontconfig.enable = true;
 
       # Login shell stays bash; hand off to zsh.

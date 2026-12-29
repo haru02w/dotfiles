@@ -1,6 +1,5 @@
-# Grafana for VictoriaMetrics/VictoriaLogs (monitoring.nix), login only through Authelia.
-# Dashboards are the JSON files in ./dashboards (Details/ is a folder). To change one:
-# edit it in Grafana, Export > Save to file, replace the file here, deploy.
+# To change a dashboard: edit it in Grafana, Export > Save to file, replace the file in
+# ./dashboards, deploy.
 {
   den.aspects.megaware.nixos =
     {
@@ -55,7 +54,6 @@
           };
           security.secret_key = file secrets.grafana-secret-key;
           dashboards.default_home_dashboard_path = "${./dashboards}/megaware.json";
-          # No local logins (no admin password): Authelia only.
           auth = {
             disable_login_form = true;
             oauth_auto_login = true;

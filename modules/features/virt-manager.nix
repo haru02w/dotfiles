@@ -11,7 +11,6 @@
           enable = true;
           qemu = {
             # OVMF UEFI firmware ships by default now.
-            # TPM 2.0 emulation (Windows 11 etc.)
             swtpm.enable = true;
             runAsRoot = false;
           };

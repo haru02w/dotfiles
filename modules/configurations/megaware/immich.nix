@@ -1,5 +1,3 @@
-# Photos and videos. Media on DATA/services/immich, database in the shared PostgreSQL
-# (the module adds VectorChord), login through Authelia.
 # ML model cache /var/cache/immich is dataset DATA/services/immich-ml-cache (L2ARC-backed):
 # on rpool's USB disks the 1.1 GB text model took ~60 s to load, so every search after
 # the idle unload took a minute. Its job queue (/var/lib/redis-immich) is dataset
@@ -17,22 +15,20 @@
       services.immich = {
         enable = true;
         # Public traffic arrives from home-proxy over the tailnet (no Cloudflare
-        # 100 MB upload limit); the firewall opens the port on tailscale0 only.
+        # 100 MB upload limit).
         host = "0.0.0.0";
         port = 30283;
         inherit mediaLocation;
-        # Prometheus metrics, scraped in monitoring.nix. The firewall keeps these ports local.
+        # These ports listen on all interfaces: only the firewall keeps them local.
         environment = {
           IMMICH_TELEMETRY_INCLUDE = "all";
           IMMICH_API_METRICS_PORT = "30281";
           IMMICH_MICROSERVICES_METRICS_PORT = "30282";
-          # No terminal colour codes in the journal (VictoriaLogs/Grafana).
           NO_COLOR = "1";
         };
         settings = {
           server.externalDomain = "https://${domain}";
           newVersionCheck.enabled = false;
-          # Authelia only.
           passwordLogin.enabled = false;
           oauth = {
             enabled = true;
@@ -42,14 +38,12 @@
             scope = "openid email profile";
             tokenEndpointAuthMethod = "client_secret_basic";
             buttonText = "Login with Authelia";
-            # Logins link to an existing user with the same email.
             autoRegister = true;
             autoLaunch = true;
           };
-          # Multilingual smart search (Portuguese + English, no language setting needed).
-          # Changing it requires re-running the "Smart Search: All" job.
+          # Multilingual (Portuguese + English). Changing it requires re-running the
+          # "Smart Search: All" job.
           machineLearning.clip.modelName = "ViT-B-32-SigLIP2-256__webli";
-          # ML jobs one at a time; the ML service also unloads idle models (below).
           job = {
             faceDetection.concurrency = 1;
             smartSearch.concurrency = 1;
@@ -70,7 +64,6 @@
       systemd.services = {
         # DATA is mounted by zfs-mount (no mount unit): skip if the pool is missing.
         immich-server.unitConfig.ConditionPathIsMountPoint = mediaLocation;
-        # Keep ML from competing with the other services.
         # No MemoryMax: face, SigLIP2 and OCR models together passed 6G in big backlogs,
         # and the OOM kills failed every running job. Spikes go to swap instead.
         immich-machine-learning.serviceConfig = {

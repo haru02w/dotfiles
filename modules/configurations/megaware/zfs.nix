@@ -8,7 +8,7 @@
       zfs = {
         devNodes = "/dev/disk/by-id";
         forceImportRoot = false;
-        # HDD pool (4x 4TB raidz1, ex-TrueNAS): /data/services/*, user homes.
+        # 4x 4TB raidz1, imported from TrueNAS.
         extraPools = [ "DATA" ];
       };
     };
@@ -32,7 +32,6 @@
     # rpool only boots the system (its disks are slow USB HDDs). Created once:
     #   DATA/system/tmp -> /tmp, DATA/system/var-tmp -> /var/tmp (sync=disabled)
     #   zfs set atime=off rpool/root rpool/var rpool/home
-    # Services keep their state on DATA (see the service modules).
 
     services.zfs = {
       autoScrub = {

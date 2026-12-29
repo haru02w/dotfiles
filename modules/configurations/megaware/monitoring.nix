@@ -118,7 +118,6 @@
           url = "http://127.0.0.1:30027";
           # Must match `occ config:app:get serverinfo token`.
           tokenFile = config.sops.secrets.nextcloud-serverinfo-token.path;
-          # Installed apps and available updates (Nextcloud dashboard).
           extraFlags = [ "--enable-info-apps" ];
         };
       };

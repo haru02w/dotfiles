@@ -8,8 +8,8 @@
         enable = true;
         dbBackend = "postgresql";
         configurePostgres = true;
-        # $DATA_FOLDER/config.json (admin panel) overrides these and holds
-        # domain and admin_token.
+        # $DATA_FOLDER/config.json overrides these: it holds the domain and the SSO
+        # settings (sso_only, no admin_token, so /admin is off).
         config = {
           DATA_FOLDER = dataDir;
           ROCKET_ADDRESS = "127.0.0.1";

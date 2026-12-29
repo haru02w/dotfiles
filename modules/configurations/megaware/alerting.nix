@@ -1,5 +1,3 @@
-# Alerts to ntfy on home-proxy, over the tailnet (not through Cloudflare):
-#   vmalert (rules) -> Alertmanager -> ntfy topic "alerts"; ZED and smartd -> topic "zfs".
 # Email is for password resets only, never for alerts.
 {
   den.aspects.megaware.nixos =
@@ -102,7 +100,6 @@
           ];
         };
       };
-      # Monthly reminder to update the system (first Saturday, 09:00).
       systemd.services.update-reminder = {
         serviceConfig.Type = "oneshot";
         script = ''
@@ -128,16 +125,13 @@
         ZED_NTFY_TOPIC = "zfs";
         # zed.rc is sourced by bash as root: read the token at runtime, keep it out of the store.
         ZED_NTFY_ACCESS_TOKEN = "$(cat ${token})";
-        # Also report scrubs/resilvers that finished without errors.
         ZED_NOTIFY_VERBOSE = true;
       };
 
-      # SMART self-tests: short daily at 03:00, long on the 15th at 01:00 (two weeks
-      # away from the monthly scrub). Failures and worsening attributes go to ntfy.
+      # Long self-test on the 15th: two weeks away from the monthly scrub.
       services.smartd = {
         enable = true;
         autodetect = false;
-        # The built-in notifiers (mail/wall/x11) are off; smartd runs the ntfy script.
         notifications.wall.enable = false;
         defaults.monitored =
           let

@@ -1,4 +1,3 @@
-# SSO (OpenID Connect) for megaware apps, users from lldap.
 # OIDC client secrets: only the pbkdf2 digest is here; the plaintext lives in each app.
 {
   den.aspects.megaware.nixos =
@@ -64,7 +63,6 @@
         settings = {
           theme = "auto";
           server.address = "tcp://127.0.0.1:30091/";
-          # Scraped by VictoriaMetrics (monitoring.nix).
           telemetry.metrics = {
             enabled = true;
             address = "tcp://127.0.0.1:9959/metrics";
@@ -94,7 +92,6 @@
             sender = "Authelia <${mail}>";
           };
           totp.issuer = domain;
-          # Only members of the lldap group of the same name get a token.
           identity_providers.oidc.authorization_policies =
             lib.genAttrs [ "incus-admins" "grafana-admins" ]
               (group: {
@@ -172,7 +169,6 @@
                 redirect_uris = [
                   "https://photos.${domain}/auth/login"
                   "https://photos.${domain}/user-settings"
-                  # Mobile app.
                   "app.immich:///oauth-callback"
                 ];
                 scopes = [

@@ -1,6 +1,5 @@
-# Nextcloud Office: Collabora Online, served under cloud.haru02w.eu.org (Nextcloud's
-# nginx forwards its paths). /var/lib/cool is dataset DATA/services/collabora.
-# Nextcloud side: app richdocuments (app store), wopi_url set with occ.
+# /var/lib/cool is dataset DATA/services/collabora.
+# Nextcloud side (not in Nix): app richdocuments from the app store, wopi_url set with occ.
 {
   den.aspects.megaware.nixos =
     { config, ... }:

@@ -12,7 +12,6 @@ let
     rust = "Rust project: cargo + flake devshell + direnv";
   };
 
-  # Auto-discover every directory under ./templates as a template.
   names = lib.attrNames (
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir templatesDir)
   );

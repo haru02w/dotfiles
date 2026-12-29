@@ -7,7 +7,7 @@
       ...
     }:
     {
-      # Reached only through cloudflared; TrueNAS-style 30xxx app port.
+      # 30xxx: the app port convention kept from TrueNAS.
       services.nginx.virtualHosts.${config.services.nextcloud.hostName}.listen = [
         {
           addr = "127.0.0.1";

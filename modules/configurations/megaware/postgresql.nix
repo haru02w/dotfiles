@@ -1,5 +1,5 @@
-# Shared PostgreSQL for megaware services, on the DATA pool. Dataset
-# DATA/services/postgres has recordsize=16K (two 8 KB pages per record), compression=lz4.
+# Dataset DATA/services/postgres has recordsize=16K (two 8 KB pages per record),
+# compression=lz4.
 {
   den.aspects.megaware.nixos =
     { pkgs, ... }:
