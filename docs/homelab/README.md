@@ -60,3 +60,7 @@ Cloudflare tunnel origins are HTTP (exception: Incus, TLS only). Only `photos` b
 3. Optional: sanoid yearly 3 -> 10 (decade milestones), not decided.
 4. rpool lost its third disk (Fujitsu HSW, detached 2026-12-28): add a replacement as sys0 in `disko.nix` to get back to 3 copies.
 5. Verify sanoid pruning after 24h; Uptime Kuma admin password in `secrets/home-proxy.yaml`.
+6. **UPS** (needs a new cable): APC Back-UPS 1200VA (Brazilian BZ series) shows up as an FTDI USB-serial device
+   (`0403:6001`), not as `051d` USB HID. The current cable drops the link (USB error -32). With a stable cable, use NUT
+   `power.ups` standalone, driver `microsol-apc`, port `/dev/serial/by-id/usb-FTDI_...`, directives `ignorelb` and
+   `override.battery.charge.low = 50` (shut down below 50%). Plug it into a rear motherboard port, not the hub of the rpool adapters.
