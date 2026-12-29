@@ -36,6 +36,9 @@
       "DATA/services/victorialogs".autosnap = false;
       # Downloaded ML models (immich.nix): re-downloadable, large.
       "DATA/services/immich-ml-cache".autosnap = false;
+      # Container images and the CI cache (forgejo-actions.nix): re-downloadable.
+      "DATA/services/containers".autosnap = false;
+      "DATA/services/forgejo-runner".autosnap = false;
       "DATA/users" = {
         use_template = [ "data" ];
         recursive = true;
