@@ -32,6 +32,7 @@ let
     "alertmanager"
     "smartd"
     "zfs-zed"
+    "container@forgejo"
   ];
   pool = name: ''zfs_pool_allocated_bytes{pool="${name}"} / zfs_pool_size_bytes{pool="${name}"}'';
 in

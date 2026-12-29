@@ -1,29 +1,25 @@
-# Forgejo Actions runner: jobs run in podman containers on megaware.
+# Forgejo Actions runner on the host: jobs run in podman containers on megaware and
+# reach Forgejo (forgejo.nix) over the tailnet.
 # Jobs can reach the rootful podman socket, so they are as trusted as the people who
 # can push workflows (every Forgejo user). Container storage is dataset
 # DATA/services/containers (/var/lib/containers), the runner state and cache is
 # DATA/services/forgejo-runner (/var/lib/private/forgejo-runner): nothing on rpool.
 {
   den.aspects.megaware.nixos =
-    { config, lib, ... }:
+    { config, ... }:
     let
-      forgejo = config.services.forgejo;
       secret = config.sops.secrets.forgejo-runner-secret.path;
     in
     {
-      # Shared secret (40 hex): Forgejo registers the runner with it on every start,
-      # and the runner's UUID is derived from it.
+      # Shared secret (40 hex): Forgejo registers the runner with it on every start
+      # (forgejo.nix), and the runner's UUID is derived from it.
       sops.secrets.forgejo-runner-secret = {
-        owner = forgejo.user;
+        owner = "forgejo";
         restartUnits = [
-          "forgejo.service"
+          "container@forgejo.service"
           "forgejo-runner-megaware.service"
         ];
       };
-      systemd.services.forgejo.preStart = lib.mkAfter ''
-        ${lib.getExe forgejo.package} --work-path ${forgejo.stateDir} --config ${forgejo.customDir}/conf/app.ini \
-          forgejo-cli actions register --name megaware --secret-file ${secret} >/dev/null
-      '';
 
       virtualisation.podman = {
         enable = true;
@@ -45,15 +41,15 @@
           # The module adds the podman group but leaves the Docker default socket.
           container.docker_host = "unix:///run/podman/podman.sock";
           server.connections.default = {
-            url = "http://127.0.0.1:${toString forgejo.settings.server.HTTP_PORT}";
+            url = "https://forgejo.tail1edc7.ts.net";
             uuid = "32623062-3935-3833-3237-333237643531";
           };
         };
         secrets.server.connections.default.token_url = secret;
       };
       systemd.services.forgejo-runner-megaware = {
-        after = [ "forgejo.service" ];
-        wants = [ "forgejo.service" ];
+        after = [ "container@forgejo.service" ];
+        wants = [ "container@forgejo.service" ];
       };
     };
 }
