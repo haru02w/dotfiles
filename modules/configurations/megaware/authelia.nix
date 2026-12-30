@@ -124,27 +124,6 @@
             (
               client
               // {
-                client_id = "vaultwarden";
-                client_name = "Vaultwarden";
-                client_secret = "$pbkdf2-sha512$310000$.cOwOJTLHu/sbXBVdWFhBQ$xLhiBKW.U0qGSo8LOZcjxRpQ1mflt6BNJnj9TcFP0SYv6AnaqF9l6W3NQICywXlNtVhAw.GDDWfnQ2/qWUH98g";
-                # Vaultwarden's domain is set in its config.json, not in Nix.
-                redirect_uris = [ "https://bw.${domain}/identity/connect/oidc-signin" ];
-                scopes = [
-                  "openid"
-                  "offline_access"
-                  "profile"
-                  "email"
-                ];
-                grant_types = [
-                  "authorization_code"
-                  "refresh_token"
-                ];
-                token_endpoint_auth_method = "client_secret_basic";
-              }
-            )
-            (
-              client
-              // {
                 client_id = "grafana";
                 client_name = "Grafana";
                 client_secret = "$pbkdf2-sha512$310000$0HBDxmm7a9Bj0N/GeP7dJA$zAIxsDy9ErHV8wVAg7gAsqMqaKMmY1N3cLpvVNr6sd.3K/appXbgbd3quxy09j1pfiiwS/z/.V9OJLTZ0P3l3w";

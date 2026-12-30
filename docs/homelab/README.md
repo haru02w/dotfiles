@@ -12,7 +12,6 @@ and open work. For ports, settings and schedules, read the modules.
   (HTTPS + No TLS Verify). Only `photos` bypasses the tunnel (DNS only, to home-proxy).
 - **home-proxy**: Oracle Always Free E2.1.Micro, IP 157.151.28.217. Everything in OCI must stay
   Always Free. OpenTofu clone and state: megaware `~/infrastructure` (the zephyrus copy is stale).
-- **Vaultwarden**: `config.json` on DATA overrides the Nix settings: domain, `sso_only`, no admin token.
 - **Nextcloud**: apps come from the app store (not Nix); the OIDC provider and Office `wopi_url` are set with `occ`.
 - **Uptime Kuma**: monitors and its admin user live in its database on home-proxy.
 - **lldap**: users and groups live in its database (UI: `ssh -L 30170:localhost:30170 megaware`).
@@ -25,8 +24,9 @@ and open work. For ports, settings and schedules, read the modules.
 ## Decisions
 
 - **Login**: every megaware service is Authelia-only. Break-glass: fix Authelia, or roll back a ZFS
-  snapshot or a NixOS generation. Exceptions: lldap (Authelia's user store) and home-proxy services
-  (they must work when megaware is down, so never put them behind Authelia).
+  snapshot or a NixOS generation. Exceptions: lldap (Authelia's user store), home-proxy services
+  (they must work when megaware is down, so never put them behind Authelia), and Vaultwarden (master
+  password only since 2026-12-30: SSO added a second login; a YubiKey as 2FA comes later).
 - **Secrets**: one sops file per host (`secrets/<host>.yaml`); `secrets/secrets.yaml` holds only the
   haru02w password. Recipients: personal age key (ssh-to-age of Bitwarden "haru02w ssh key") + host SSH key.
   Edit megaware secrets as root: `SOPS_AGE_KEY=$(ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key) sops ...`.

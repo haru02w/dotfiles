@@ -8,10 +8,12 @@
         enable = true;
         dbBackend = "postgresql";
         configurePostgres = true;
-        # $DATA_FOLDER/config.json overrides these: it holds the domain and the SSO
-        # settings (sso_only, no admin_token, so /admin is off).
+        # A $DATA_FOLDER/config.json (written by /admin) would override these.
         config = {
           DATA_FOLDER = dataDir;
+          DOMAIN = "https://bw.haru02w.eu.org";
+          SIGNUPS_ALLOWED = false;
+          IP_HEADER = "CF-Connecting-IP";
           ROCKET_ADDRESS = "127.0.0.1";
           ROCKET_PORT = 30032;
         };
